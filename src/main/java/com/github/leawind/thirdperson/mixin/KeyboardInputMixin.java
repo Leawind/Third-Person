@@ -40,6 +40,23 @@ public class KeyboardInputMixin {
       args.setAll(event.leftImpulse, event.forwardImpulse);
     }
   }
+  /*?} else if <1.21.2 {*/
+  /*@Inject(method = "tick", at = @At(value = "TAIL"))
+  @PerformanceSensitive
+  private void postTick(boolean multiplyImpulse, float impulseMultiplier, CallbackInfo ci) {
+    var that = ((KeyboardInput) (Object) this);
+    if (GameEvents.calculateMoveImpulse != null) {
+      var event = new CalculateMoveImpulseEvent(that);
+
+      event.forwardImpulse = that.forwardImpulse;
+      event.leftImpulse = that.leftImpulse;
+
+      GameEvents.calculateMoveImpulse.accept(event);
+
+      that.forwardImpulse = event.forwardImpulse;
+      that.leftImpulse = event.leftImpulse;
+    }
+  }*/
   /*?} else {*/
   /*@Inject(method = "tick", at = @At(value = "TAIL"))
   @PerformanceSensitive

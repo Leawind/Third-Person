@@ -192,6 +192,21 @@ stonecutter {
         replace("import net.minecraft.util.TimeUtil;", "import net.minecraft.Util;")
         replace("TimeUtil.NANOSECONDS_PER_MILLISECOND", "Util.NANOS_PER_MILLI")
     }
+
+    // Minecraft 1.21.2 renames: ItemUseAnimation was UseAnim, ARGB was FastColor.ARGB32.
+    replacements.string(current.parsed < "1.21.2") {
+        replace(
+            "net.minecraft.world.item.ItemUseAnimation",
+            "net.minecraft.world.item.UseAnim",
+        )
+        replace("ItemUseAnimation", "UseAnim")
+        replace("import net.minecraft.util.ARGB;", "import net.minecraft.util.FastColor;")
+        replace("ARGB.alpha(", "FastColor.ARGB32.alpha(")
+        replace("ARGB.color(", "FastColor.ARGB32.color(")
+        replace("ARGB.as8BitChannel(", "FastColor.as8BitChannel(")
+        // TextureStateShard took booleans before TriState existed (1.21.2)
+        replace("resourceLocation, TriState.FALSE, false", "resourceLocation, false, false")
+    }
 }
 
 // region Dependencies

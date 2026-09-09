@@ -95,7 +95,17 @@ public abstract class GameRendererMixin {
   }*/
   /*?}*/
 
-  /*? if <26.1 {*/
+  /*? if <1.21.2 {*/
+  /*@ModifyReturnValue(method = "getFov", at = @At(value = "RETURN", ordinal = 1))
+  private double modifyFov(double fov) {
+    if (!((GameRenderer) (Object) this).isPanoramicMode()
+        && ThirdPerson.isAvailable()
+        && ThirdPersonStatus.isRenderingInThirdPerson()) {
+      fov /= ThirdPerson.CAMERA_AGENT.getSmoothFovDivisor();
+    }
+    return fov;
+  }*/
+  /*?} else if <26.1 {*/
   /*@ModifyReturnValue(method = "getFov", at = @At(value = "RETURN", ordinal = 1))
   private float modifyFov(float fov) {
     if (!((GameRenderer) (Object) this).isPanoramicMode()

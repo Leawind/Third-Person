@@ -24,8 +24,10 @@ import net.minecraft.client.renderer.rendertype.RenderSetup;*/
 /*? if <1.21.5 {*/
 /*import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.VertexFormat;
-import net.minecraft.client.renderer.RenderStateShard;
-import net.minecraft.util.TriState;*/
+import net.minecraft.client.renderer.RenderStateShard;*/
+/*?}*/
+/*? if >=1.21.2 && <1.21.5 {*/
+import net.minecraft.util.TriState;
 /*?}*/
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.TimeUtil;

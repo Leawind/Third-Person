@@ -38,7 +38,11 @@ import org.jetbrains.annotations.NotNull;
  * @see SplashManager
  */
 @VersionSensitive("SimpleJsonResourceReloadListener may not exist in other mc version")
+/*? if >=1.21.2 {*/
 public class ItemPredicateManager extends SimpleJsonResourceReloadListener<JsonElement> {
+  /*?} else {*/
+  /*public class ItemPredicateManager extends SimpleJsonResourceReloadListener {*/
+  /*?}*/
   public static final String ID = "item_patterns";
 
   private static final String SET_HOLD_TO_AIM = "hold_to_aim";
@@ -58,9 +62,15 @@ public class ItemPredicateManager extends SimpleJsonResourceReloadListener<JsonE
   /** 玩家使用这些物品时，会暂时进入第一人称 */
   public final Set<Predicate<ItemStack>> useToFirstPersonItemPredicates = new HashSet<>();
 
+  /*? if >=1.21.2 {*/
   public ItemPredicateManager() {
     super(ExtraCodecs.JSON, FileToIdConverter.json(ID));
   }
+  /*?} else {*/
+  /*public ItemPredicateManager() {
+    super(new com.google.gson.GsonBuilder().create(), ID);
+  }*/
+  /*?}*/
 
   /**
    * 重载资源包时会调用此方法，处理资源包中的json数据
