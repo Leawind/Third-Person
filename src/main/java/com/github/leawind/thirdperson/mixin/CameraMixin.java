@@ -6,6 +6,10 @@ import com.github.leawind.thirdperson.api.base.GameEvents;
 import com.github.leawind.thirdperson.api.client.event.ThirdPersonCameraSetupEvent;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import net.minecraft.client.Camera;
+/*? if <26.1 {*/
+/*import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.Level;*/
+/*?}*/
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -22,7 +26,11 @@ public class CameraMixin {
    * <p>GameRenderer#render -> Camera#update -> Camera#alignWithEntity
    */
   @Inject(
+      /*? if >=26.1 {*/
       method = "alignWithEntity",
+      /*?} else {*/
+      /*method = "setup",*/
+      /*?}*/
       at = {
         @At(
             value = "INVOKE",
@@ -36,7 +44,17 @@ public class CameraMixin {
             shift = At.Shift.BEFORE)
       },
       cancellable = true)
+  /*? if >=26.1 {*/
   private void preMoveCamera(float partialTickTime, CallbackInfo ci) {
+  /*?} else {*/
+  /*private void preMoveCamera(
+      Level level,
+      Entity entity,
+      boolean detached,
+      boolean mirror,
+      float partialTickTime,
+      CallbackInfo ci) {*/
+  /*?}*/
     if (GameEvents.thirdPersonCameraSetup != null) {
       var event = new ThirdPersonCameraSetupEvent(partialTickTime);
       GameEvents.thirdPersonCameraSetup.accept(event);
@@ -49,6 +67,7 @@ public class CameraMixin {
     }
   }
 
+  /*? if >=26.1 {*/
   @ModifyReturnValue(method = "calculateFov", at = @At(value = "RETURN", ordinal = 1))
   private float modifyFov(float fov) {
     if (!((Camera) (Object) this).isPanoramicMode()
@@ -58,4 +77,5 @@ public class CameraMixin {
     }
     return fov;
   }
+  /*?}*/
 }

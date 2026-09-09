@@ -7,6 +7,7 @@ import com.github.leawind.thirdperson.api.client.event.ThirdPersonCameraSetupEve
 import com.github.leawind.thirdperson.config.AbstractConfig;
 import com.github.leawind.thirdperson.mixin.CameraInvoker;
 import com.github.leawind.thirdperson.mixin.ClientLevelInvoker;
+import com.github.leawind.thirdperson.mixin.GameRendererInvoker;
 import com.github.leawind.thirdperson.util.FiniteChecker;
 import com.github.leawind.thirdperson.util.annotation.VersionSensitive;
 import com.github.leawind.thirdperson.util.math.LMath;
@@ -525,7 +526,13 @@ public class CameraAgent {
     // 垂直视野角度一半(弧度制）
     double aspectRatio =
         (double) minecraft.getWindow().getWidth() / minecraft.getWindow().getHeight();
+    /*? if >=26.1 {*/
     double fov = ((CameraInvoker) getRawCamera()).invokeCalculateFov(partialTick);
+    /*?} else {*/
+    /*double fov =
+        ((GameRendererInvoker) minecraft.gameRenderer)
+            .invokeGetFov(getRawCamera(), partialTick, true);*/
+    /*?}*/
     double verticalRadianHalf = Math.toRadians(fov) / 2;
 
     double heightHalf =

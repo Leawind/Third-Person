@@ -9,6 +9,7 @@
     "ClientLevelInvoker",
     "CameraMixin",
     "CameraTypeMixin",
+    "GameRendererInvoker",
     "LevelExtractorMixin",
     "LocalPlayerMixin",
     "ModelPartCubeMixin",

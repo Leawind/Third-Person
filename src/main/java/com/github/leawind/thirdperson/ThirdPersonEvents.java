@@ -259,7 +259,11 @@ public final class ThirdPersonEvents {
       if (ThirdPersonStatus.isRenderingInThirdPerson()) {
         if (ThirdPerson.ENTITY_AGENT.isInteracting()) {
           // 立即更新玩家注视着的目标 Minecraft#hitResult
+          /*? if >=26.1 {*/
           ((MinecraftInvoker) (Object) Minecraft.getInstance()).invokePick(1f);
+          /*?} else {*/
+          /*Minecraft.getInstance().gameRenderer.pick(1f);*/
+          /*?}*/
         }
       }
     }
