@@ -49,7 +49,7 @@ public class CameraMixin {
         /*?} else {*/
         /*@At(
             value = "INVOKE",
-            target = "Lnet/minecraft/client/Camera;move(FFF)V",
+            target = "Lnet/minecraft/client/Camera;move(DDD)V",
             shift = At.Shift.BEFORE)*/
         /*?}*/
       },

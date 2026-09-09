@@ -224,6 +224,7 @@ public final class ThirdPersonEvents {
         if (length > 1.0D) {
           ThirdPersonStatus.impulseHorizon.div(length, length);
         }
+        /*? if >=1.20.2 {*/
         float playerYRot =
             ThirdPerson.ENTITY_AGENT
                 .getRawPlayerEntity()
@@ -231,6 +232,12 @@ public final class ThirdPersonEvents {
                     (float)
                         (Minecraft.getInstance().getFrameTimeNs()
                             / TimeUtil.NANOSECONDS_PER_MILLISECOND));
+        /*?} else {*/
+        /*float playerYRot =
+        ThirdPerson.ENTITY_AGENT
+            .getRawPlayerEntity()
+            .getViewYRot(Minecraft.getInstance().getFrameTime());*/
+        /*?}*/
 
         var playerLookHorizon = LMath.directionFromRotationDegree(playerYRot).normalize();
         var playerLeftHorizon = LMath.directionFromRotationDegree(playerYRot - 90).normalize();

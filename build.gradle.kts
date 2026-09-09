@@ -258,13 +258,9 @@ dependencies {
     }
 
     // YACL (optional at runtime, present in development for the config screen builder).
-    // On forge the artifact is the cross-loader "-fabric" jar (YACL dropped forge-specific
-    // builds), which cannot be loaded into a forge dev runtime, so compile-only there.
-    if (isForge) {
-        compileOnly("dev.isxander:yet-another-config-lib:${requiredProp("deps.yacl")}")
-    } else {
-        modstitchModImplementation("dev.isxander:yet-another-config-lib:${requiredProp("deps.yacl")}")
-    }
+    // Node properties pin a loader-appropriate artifact; forge 1.20.1 uses the real
+    // -forge jar since intermediary-mapped -fabric jars cannot link against MDG mojmap.
+    modstitchModImplementation("dev.isxander:yet-another-config-lib:${requiredProp("deps.yacl")}")
 
     // ModMenu (optional, fabric only; artifact suffix is part of deps.yacl-style full version)
     optionalProp("deps.modmenu")?.let {

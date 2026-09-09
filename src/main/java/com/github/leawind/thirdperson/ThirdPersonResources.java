@@ -13,6 +13,11 @@ public final class ThirdPersonResources {
     ReloadListenerRegistry.register(
         PackType.CLIENT_RESOURCES,
         ThirdPersonResources.itemPredicateManager,
+        /*? if >=1.20.5 {*/
         Identifier.fromNamespaceAndPath(ThirdPersonConstants.MOD_ID, ItemPredicateManager.ID));
+    /*?} else {*/
+    /*new net.minecraft.resources.ResourceLocation(
+        ThirdPersonConstants.MOD_ID, ItemPredicateManager.ID));*/
+    /*?}*/
   }
 }

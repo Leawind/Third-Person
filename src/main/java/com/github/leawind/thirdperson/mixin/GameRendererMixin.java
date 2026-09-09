@@ -16,7 +16,9 @@ import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Shadow;*/
 /*?}*/
 import com.mojang.blaze3d.vertex.PoseStack;
+/*? if >=1.20.5 {*/
 import net.minecraft.client.DeltaTracker;
+/*?}*/
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.GameRenderer;
 /*? if >=26.1 {*/
@@ -57,7 +59,8 @@ public abstract class GameRendererMixin {
   @Shadow @Final private Camera mainCamera;
 
   @WrapOperation(
-      method = "pick(Lnet/minecraft/world/entity/Entity;DDF)Lnet/minecraft/world/phys/HitResult;",
+      // Bare name: GameRenderer#pick parameter lists differ between 1.20.1 and 1.21.4
+      method = "pick",
       at =
           @At(
               value = "INVOKE",
@@ -119,12 +122,21 @@ public abstract class GameRendererMixin {
 
   /** 渲染tick前 */
   @Inject(method = "render", at = @At("HEAD"))
+  /*? if >=1.20.5 {*/
   private void preRender(DeltaTracker deltaTracker, boolean doRenderLevel, CallbackInfo ci) {
     if (GameEvents.renderTickStart != null) {
       GameEvents.renderTickStart.accept(
           new RenderTickStartEvent(deltaTracker.getGameTimeDeltaTicks()));
     }
   }
+  /*?} else {*/
+  /*private void preRender(
+      float partialTick, long finishNanoTime, boolean renderLevel, CallbackInfo ci) {
+    if (GameEvents.renderTickStart != null) {
+      GameEvents.renderTickStart.accept(new RenderTickStartEvent(partialTick));
+    }
+  }*/
+  /*?}*/
 
   /** 禁用第三人称视角摇晃 */
   @Inject(method = "bobView", at = @At("HEAD"), cancellable = true)

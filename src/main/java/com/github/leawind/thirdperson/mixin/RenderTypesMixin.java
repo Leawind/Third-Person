@@ -118,12 +118,17 @@ public class RenderTypesMixin /*? if <1.21.5 {*/
       cancellable = true)
   private static void setTransparencyState(
       Identifier resourceLocation, @NotNull CallbackInfoReturnable<RenderType> ci) {
+    /*? if >=1.20.2 {*/
+    var partialTick =
+        (float)
+            (Minecraft.getInstance().getFrameTimeNs()
+                / TimeUtil.NANOSECONDS_PER_MILLISECOND);
+    /*?} else {*/
+    /*var partialTick = Minecraft.getInstance().getFrameTime();*/
+    /*?}*/
     if (ThirdPerson.isAvailable()
         && ThirdPersonStatus.isRenderingInThirdPerson()
-        && ThirdPersonStatus.useCameraEntityOpacity(
-            (float)
-                (Minecraft.getInstance().getFrameTimeNs()
-                    / TimeUtil.NANOSECONDS_PER_MILLISECOND))) {
+        && ThirdPersonStatus.useCameraEntityOpacity(partialTick)) {
       /*? if >=26.1 {*/
       ci.setReturnValue(RenderTypes.armorTranslucent(resourceLocation));
       /*?} else {*/

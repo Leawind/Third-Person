@@ -18,7 +18,9 @@ import java.util.Objects;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
+/*? if >=1.20.5 {*/
 import net.minecraft.core.component.DataComponents;
+/*?}*/
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.HumanoidArm;
@@ -260,7 +262,11 @@ public class EntityAgent {
   /** 正在吃食物 */
   public boolean isEating() {
     if (getRawCameraEntity() instanceof LivingEntity livingEntity) {
+      /*? if >=1.20.5 {*/
       return livingEntity.getUseItem().get(DataComponents.FOOD) != null;
+      /*?} else {*/
+      /*return livingEntity.getUseItem().isEdible();*/
+      /*?}*/
     }
     return false;
   }

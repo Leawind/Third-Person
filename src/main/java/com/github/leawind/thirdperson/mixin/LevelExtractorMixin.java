@@ -18,7 +18,9 @@ import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;*/
 /*?}*/
 import net.minecraft.client.Camera;
+/*? if >=1.20.5 {*/
 import net.minecraft.client.DeltaTracker;
+/*?}*/
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.extract.LevelExtractor;
