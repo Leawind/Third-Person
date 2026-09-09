@@ -1,0 +1,29 @@
+{
+  "required": true,
+  "package": "com.github.leawind.thirdperson.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "minVersion": "0.8",
+  "client": [
+    "CameraInvoker",
+    "CommandsMixin",
+    "ClientLevelInvoker",
+    "CameraMixin",
+    "CameraTypeMixin",
+    "LevelExtractorMixin",
+    "LocalPlayerMixin",
+    "ModelPartCubeMixin",
+    "RenderTypesMixin",
+    "MinecraftMixin",
+    "MinecraftInvoker",
+    "GuiMixin",
+    "KeyboardInputMixin",
+    "MouseHandlerMixin",
+    "EntityMixin",
+    "GameRendererMixin",
+    "MouseHandlerMixin"
+  ],
+  "mixins": [],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
