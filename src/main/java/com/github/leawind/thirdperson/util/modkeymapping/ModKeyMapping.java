@@ -93,9 +93,15 @@ public interface ModKeyMapping extends Comparable<KeyMapping> {
    * @param categoryKey 类别标识符，用于可翻译文本
    */
   @Contract("_,_ -> new")
+  /*? if >=1.21.5 {*/
   static @NotNull ModKeyMapping of(@NotNull String id, @NotNull KeyMapping.Category categoryKey) {
     return of(id, InputConstants.UNKNOWN.getValue(), categoryKey);
   }
+  /*?} else {*/
+  /*static @NotNull ModKeyMapping of(@NotNull String id, @NotNull String categoryKey) {
+    return of(id, InputConstants.UNKNOWN.getValue(), categoryKey);
+  }*/
+  /*?}*/
 
   /**
    * @param id 按键映射的标识符，用于可翻译文本
@@ -103,8 +109,15 @@ public interface ModKeyMapping extends Comparable<KeyMapping> {
    * @param categoryKey 类别标识符，用于可翻译文本
    */
   @Contract("_,_,_ -> new")
+  /*? if >=1.21.5 {*/
   static @NotNull ModKeyMapping of(
       @NotNull String id, int defaultValue, @NotNull KeyMapping.Category categoryKey) {
     return new ModKeyMappingImpl(id, defaultValue, categoryKey);
   }
+  /*?} else {*/
+  /*static @NotNull ModKeyMapping of(
+      @NotNull String id, int defaultValue, @NotNull String categoryKey) {
+    return new ModKeyMappingImpl(id, defaultValue, categoryKey);
+  }*/
+  /*?}*/
 }

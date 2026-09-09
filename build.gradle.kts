@@ -109,6 +109,11 @@ modstitch {
         addMixinsToModManifest = true
         configs.register("leawind_third_person")
     }
+
+    // RenderType$CompositeRenderType is package-private on some loaders before 1.21.5.
+    if (stonecutter.current.parsed < "1.21.5") {
+        classTweaker.set(rootProject.file("accesstransformer-pre1.21.5.cfg"))
+    }
 }
 
 stonecutter {
@@ -159,7 +164,7 @@ stonecutter {
     // keeps getXRot/getYRot in every supported version.
     replacements.string(current.parsed < "1.21.11") {
         replace("net.minecraft.resources.Identifier", "net.minecraft.resources.ResourceLocation")
-        replace("Identifier.fromNamespaceAndPath(", "ResourceLocation.tryBuild(")
+        replace("Identifier.fromNamespaceAndPath(", "ResourceLocation.fromNamespaceAndPath(")
         replace("Identifier", "ResourceLocation")
         // Camera vectors lost their get prefix in 1.21.11
         replace(".forwardVector()", ".getLookVector()")
@@ -173,6 +178,19 @@ stonecutter {
         replace("net.minecraft.util.Util", "net.minecraft.Util")
         // RenderTypes mixin targets RenderType before 1.21.11
         replace("@Mixin(value = RenderTypes.class", "@Mixin(value = RenderType.class")
+    }
+
+    // Minecraft 1.21.5 privatized Minecraft#cameraEntity and gave Camera record-style
+    // position accessors; TimeUtil also replaced Util#NANOS_PER_MILLI.
+    replacements.string(current.parsed < "1.21.5") {
+        replace(".getCameraEntity()", ".cameraEntity")
+        replace("camera.position()", "camera.getPosition()")
+        replace("tempCamera.position()", "tempCamera.getPosition()")
+        replace("getRawCamera().position()", "getRawCamera().getPosition()")
+        // Keys use full import statements: two pairs may not share an endpoint
+        // (stonecutter merges replacements as bidirectional equivalences).
+        replace("import net.minecraft.util.TimeUtil;", "import net.minecraft.Util;")
+        replace("TimeUtil.NANOSECONDS_PER_MILLISECOND", "Util.NANOS_PER_MILLI")
     }
 }
 

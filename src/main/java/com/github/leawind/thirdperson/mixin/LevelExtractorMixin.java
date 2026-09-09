@@ -7,9 +7,12 @@ import com.llamalad7.mixinextras.sugar.Local;
 /*import com.github.leawind.thirdperson.ThirdPerson;
 import com.github.leawind.thirdperson.ThirdPersonStatus;
 import com.mojang.blaze3d.vertex.PoseStack;
-import java.util.HashMap;
-import java.util.Map;
 import net.minecraft.client.renderer.MultiBufferSource;
+import org.spongepowered.asm.mixin.Unique;*/
+/*?}*/
+/*? if >=1.21.5 && <26.1 {*/
+/*import java.util.HashMap;
+import java.util.Map;
 import net.minecraft.client.renderer.RenderBuffers;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;*/
@@ -19,11 +22,10 @@ import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.extract.LevelExtractor;
+/*? if >=1.21.5 {*/
 import net.minecraft.client.renderer.state.level.LevelRenderState;
-import net.minecraft.world.entity.Entity;
-/*? if <26.1 {*/
-/*import org.spongepowered.asm.mixin.Unique;*/
 /*?}*/
+import net.minecraft.world.entity.Entity;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -36,7 +38,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public class LevelExtractorMixin {
   @Shadow @Final private Minecraft minecraft;
 
-  /*? if <26.1 {*/
+  /*? if >=1.21.5 && <26.1 {*/
   /*@Shadow @Final private RenderBuffers renderBuffers;
 
   @Unique private DeltaTracker deltaTracker;
@@ -44,6 +46,7 @@ public class LevelExtractorMixin {
   /*?}*/
 
   /** 允许取消渲染实体 */
+  /*? if >=1.21.5 {*/
   @Inject(
       method = "extractVisibleEntities",
       at = @At(value = "INVOKE", target = "Ljava/util/List;add(Ljava/lang/Object;)Z"),
@@ -78,8 +81,27 @@ public class LevelExtractorMixin {
       }
     }
   }
+  /*?} else {*/
+  /*@Inject(method = "renderEntity", at = @At("HEAD"), cancellable = true)
+  private void cancelRenderEntity(
+      Entity entity,
+      double x,
+      double y,
+      double z,
+      float partialTick,
+      PoseStack poseStack,
+      MultiBufferSource multiBufferSource,
+      CallbackInfo ci) {
+    if (GameEvents.renderEntity != null) {
+      var event = new RenderEntityEvent(entity, partialTick);
+      if (!GameEvents.renderEntity.apply(event)) {
+        ci.cancel();
+      }
+    }
+  }*/
+  /*?}*/
 
-  /*? if <26.1 {*/
+  /*? if >=1.21.5 && <26.1 {*/
   /*@Inject(
       method = "submitEntities",
       at =
@@ -108,6 +130,28 @@ public class LevelExtractorMixin {
       if (ThirdPersonStatus.useCameraEntityOpacity(partialTick)
           && ThirdPersonStatus.shouldRenderCameraEntity(partialTick)) {
         bufferSource.endLastBatch();
+      }
+    }
+  }*/
+  /*?} else if <1.21.5 {*/
+  /*@Inject(method = "renderEntity", at = @At("TAIL"))
+  private void postRenderEntity(
+      Entity entity,
+      double x,
+      double y,
+      double z,
+      float partialTick,
+      PoseStack poseStack,
+      MultiBufferSource multiBufferSource,
+      CallbackInfo ci) {
+    if (multiBufferSource instanceof MultiBufferSource.BufferSource) {
+      if (ThirdPerson.isAvailable()
+          && ThirdPersonStatus.isRenderingInThirdPerson()
+          && entity == ThirdPerson.ENTITY_AGENT.getRawCameraEntity()) {
+        if (ThirdPersonStatus.useCameraEntityOpacity(partialTick)
+            && ThirdPersonStatus.shouldRenderCameraEntity(partialTick)) {
+          ((MultiBufferSource.BufferSource) multiBufferSource).endLastBatch();
+        }
       }
     }
   }*/

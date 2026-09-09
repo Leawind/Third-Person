@@ -7,7 +7,9 @@ import com.github.leawind.thirdperson.core.EntityAgent;
 import com.github.leawind.thirdperson.util.FiniteChecker;
 import com.llamalad7.mixinextras.MixinExtrasBootstrap;
 import dev.architectury.platform.Platform;
+/*? if >=1.21.5 {*/
 import dev.architectury.platform.client.ConfigurationScreenRegistry;
+/*?}*/
 import net.minecraft.client.Minecraft;
 import org.jetbrains.annotations.NotNull;
 import org.slf4j.Logger;
@@ -36,8 +38,13 @@ public final class ThirdPerson {
     ThirdPersonKeys.register();
     ThirdPersonEvents.register();
 
+    /*? if >=1.21.5 {*/
     ConfigurationScreenRegistry.register(
         Platform.getMod(ThirdPersonConstants.MOD_ID), ThirdPerson.CONFIG_MANAGER::getConfigScreen);
+    /*?} else {*/
+    /*Platform.getMod(ThirdPersonConstants.MOD_ID)
+        .registerConfigurationScreen(ThirdPerson.CONFIG_MANAGER::getConfigScreen);*/
+    /*?}*/
   }
 
   /** 判断：模组功能已启用，且相机和玩家都已经初始化 */

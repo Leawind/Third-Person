@@ -32,7 +32,7 @@ public class LocalPlayerMixin {
     }
   }
 
-  /*? if >=1.21.11 {*/
+  /*? if >=1.21.5 {*/
   /**
    * 修改探测实体的起点和终点
    *

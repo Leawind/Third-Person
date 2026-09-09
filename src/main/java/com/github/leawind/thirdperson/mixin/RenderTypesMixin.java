@@ -21,6 +21,12 @@ import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.rendertype.LayeringTransform;
 import net.minecraft.client.renderer.rendertype.RenderSetup;*/
 /*?}*/
+/*? if <1.21.5 {*/
+/*import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.blaze3d.vertex.VertexFormat;
+import net.minecraft.client.renderer.RenderStateShard;
+import net.minecraft.util.TriState;*/
+/*?}*/
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.TimeUtil;
 import org.jetbrains.annotations.NotNull;
@@ -31,8 +37,42 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @SuppressWarnings("unused")
 @Mixin(value = RenderTypes.class, priority = 2000)
-public class RenderTypesMixin {
-  /*? if <1.21.11 {*/
+public class RenderTypesMixin /*? if <1.21.5 {*/
+/*extends RenderStateShard*//*?}*/ {
+  /*? if <1.21.5 {*/
+  /*@Unique
+  private static final Function<Identifier, RenderType> ARMOR_CUTOUT_NO_CULL_TRANSLUCENT =
+      Util.memoize(
+          (resourceLocation) -> {
+            var compositeState =
+                RenderType.CompositeState.builder()
+                    .setShaderState(RENDERTYPE_ARMOR_CUTOUT_NO_CULL_SHADER)
+                    .setTextureState(
+                        new RenderStateShard.TextureStateShard(
+                            resourceLocation, TriState.FALSE, false))
+                    .setTransparencyState(TRANSLUCENT_TRANSPARENCY)
+                    .setCullState(NO_CULL)
+                    .setLightmapState(LIGHTMAP)
+                    .setOverlayState(OVERLAY)
+                    .setLayeringState(VIEW_OFFSET_Z_LAYERING)
+                    .setDepthTestState(LEQUAL_DEPTH_TEST)
+                    .createCompositeState(true);
+
+            return RenderType.CompositeRenderType.create(
+                "armor_cutout_no_cull",
+                DefaultVertexFormat.NEW_ENTITY,
+                VertexFormat.Mode.QUADS,
+                1536,
+                true,
+                false,
+                compositeState);
+          });
+
+  @SuppressWarnings("unused")
+  public RenderTypesMixin(String name, Runnable setupState, Runnable clearState) {
+    super(name, setupState, clearState);
+  }*/
+  /*?} else if <1.21.11 {*/
   /*@Unique
   private static final Function<Identifier, RenderType> ARMOR_CUTOUT_NO_CULL_TRANSLUCENT =
       Util.<Identifier, RenderType>memoize(RenderType::entityTranslucent);*/

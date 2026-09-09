@@ -35,6 +35,7 @@ public class CameraMixin {
       /*method = "setup",*/
       /*?}*/
       at = {
+        /*? if >=1.21.5 {*/
         @At(
             value = "INVOKE",
             target = "Lnet/minecraft/client/Camera;move(FFF)V",
@@ -45,6 +46,12 @@ public class CameraMixin {
             target = "Lnet/minecraft/client/Camera;move(FFF)V",
             ordinal = 1,
             shift = At.Shift.BEFORE)
+        /*?} else {*/
+        /*@At(
+            value = "INVOKE",
+            target = "Lnet/minecraft/client/Camera;move(FFF)V",
+            shift = At.Shift.BEFORE)*/
+        /*?}*/
       },
       cancellable = true)
   /*? if >=26.1 {*/

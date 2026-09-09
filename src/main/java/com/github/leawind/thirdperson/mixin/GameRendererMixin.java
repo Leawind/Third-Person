@@ -5,6 +5,16 @@ import com.github.leawind.thirdperson.ThirdPersonStatus;
 import com.github.leawind.thirdperson.api.base.GameEvents;
 import com.github.leawind.thirdperson.api.client.event.RenderTickStartEvent;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
+/*? if <1.21.5 {*/
+/*import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import java.util.function.Predicate;
+import net.minecraft.client.Camera;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.EntityHitResult;
+import org.spongepowered.asm.mixin.Final;
+import org.spongepowered.asm.mixin.Shadow;*/
+/*?}*/
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
@@ -41,6 +51,49 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  */
 @Mixin(value = GameRenderer.class, priority = 2000)
 public abstract class GameRendererMixin {
+
+  /*? if <1.21.5 {*/
+  /*@Shadow @Final Minecraft minecraft;
+  @Shadow @Final private Camera mainCamera;
+
+  @WrapOperation(
+      method = "pick(Lnet/minecraft/world/entity/Entity;DDF)Lnet/minecraft/world/phys/HitResult;",
+      at =
+          @At(
+              value = "INVOKE",
+              target =
+                  "Lnet/minecraft/world/entity/projectile/ProjectileUtil;getEntityHitResult(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/world/phys/Vec3;Lnet/minecraft/world/phys/Vec3;Lnet/minecraft/world/phys/AABB;"
+                      + "Ljava/util/function/Predicate;D)Lnet/minecraft/world/phys/EntityHitResult;"))
+  private EntityHitResult wrapEntityHit(
+      Entity receiver,
+      Vec3 pickFrom,
+      Vec3 pickTo,
+      AABB aabb,
+      Predicate<Entity> predicate,
+      double pickRangeSqr,
+      Operation<EntityHitResult> original) {
+    if (ThirdPerson.isAvailable() && ThirdPersonStatus.isRenderingInThirdPerson()) {
+      if (receiver == minecraft.cameraEntity) {
+        pickTo = ThirdPerson.CAMERA_AGENT.getHitResult().getLocation();
+        if (ThirdPersonStatus.shouldPickFromCamera()) {
+          // 从相机到准星处
+          pickFrom = mainCamera.getPosition();
+          var pickVector = pickFrom.vectorTo(pickTo).normalize().scale(1e-4);
+          pickTo = pickTo.add(pickVector);
+        } else {
+          // 从玩家眼睛到准星处
+          // 限制距离为 pickRange
+          var pickRange = Math.sqrt(pickRangeSqr);
+          var pickVector = pickFrom.vectorTo(pickTo).normalize().scale(pickRange);
+          pickTo = pickFrom.add(pickVector);
+        }
+        aabb = new AABB(pickFrom, pickTo).inflate(1.0);
+        pickRangeSqr = pickFrom.distanceToSqr(pickTo);
+      }
+    }
+    return original.call(receiver, pickFrom, pickTo, aabb, predicate, pickRangeSqr);
+  }*/
+  /*?}*/
 
   /*? if <26.1 {*/
   /*@ModifyReturnValue(method = "getFov", at = @At(value = "RETURN", ordinal = 1))
