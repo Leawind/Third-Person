@@ -9,12 +9,12 @@
 ### 项目版本和维护现状
 
 - v3 (3.x.x)：持续维护，目前仅发布 beta 版本，可进行破坏性更改；使用 stonecutter + modstitch 构建，全部mc版本和加载器逻辑都位于 `main` 分支。
-- v2 (2.x.x)：持续维护。每个 Minecraft 版本使用独立的分支，分支用对应的 Minecraft 版本命名，例如 `1.20.1`, `26.2` 等。
+- v2 (2.x.x)：持续维护。自 2.6.0 起与 v3 相同，使用 stonecutter + modstitch 单分支多版本构建，代码与文档都位于 `v2` 分支。旧的按 Minecraft 版本命名的版本分支（`1.20.1`、`26.2` 等）已冻结，仅作历史存档与紧急 hotfix 备用；1.18/1.19 时代的分支不再维护。
 - v1：不再维护
 
 v3 已经引入 Perspective API 依赖，v2 未曾引入，将来也不该引入或关心该依赖。
 
-本文件所在分支应当是 `v2`，`v2` 分支专门用于管理 v2 的 Agent 指南、内部设计文档，不包含模组代码，在本地开发环境中本分支对应的 worktree 可以作为 v2 版本唯一的 Vibe Coding 工作区。
+本文件所在分支应当是 `v2`，`v2` 分支是 2.x 唯一的开发分支，包含模组代码、Agent 指南与内部设计文档；在本地开发环境中本分支对应的 worktree 是 v2 版本唯一的 Vibe Coding 工作区。
 
 ### 文档管理
 
@@ -46,8 +46,9 @@ v3 已经引入 Perspective API 依赖，v2 未曾引入，将来也不该引入
 ### 项目约束
 
 - 尽量不要重新实现复杂的 Minecraft 原版逻辑；应在原调用路径上进行最小、可组合的注入。
-- 2.x 是多加载器项目：公共代码在 `common/`，加载器专属代码在 `fabric/`, `forge/`, `neoforge/`（旧分支以实际模块为准），包根为 `com.github.leawind.thirdperson`。
-- 2.x 主开发线是最新的版本分支；新功能与修复先落在主开发线，当用户明确要求时再按需下放到旧分支。
+- 2.x 是 stonecutter + modstitch 单分支多版本项目：共享源码在 `src/main`（以最新 MC 版本形态编写），加载器入口在 `platform/{fabric,forge,neoforge}`，版本节点在 `versions/<mc>-<loader>/gradle.properties`，包根为 `com.github.leawind.thirdperson`。详见 docs/design.md。
+- 2.x 主开发线是 `v2` 分支；新功能与修复落在共享源码，所有版本节点随 `buildAndCollect` 一起构建验证。
+- 1.20.4-forge 节点不存在（ModDevGradle legacyforge 仅支持 LexForge ≤1.20.1），不要尝试注册它。
 
 ### Mixin 兼容性
 
@@ -61,4 +62,9 @@ v3 已经引入 Perspective API 依赖，v2 未曾引入，将来也不该引入
 
 实现中踩过并确认的坑，供后续任务避让；条目应写清现象与结论，不罗列排查过程。
 
-（暂无）
+- **stonecutter 字符串替换是双向的**。`replacements.string(条件) { replace(from, to) }` 在非匹配节点上会把 `to` 形态反向归一化回 `from` 形态。宽泛模式（如 `.yRot()`）会在新版本节点上误改老 API 调用（如 Entity 的 `getYRot()`）。模式必须限定到明确的接收者（`tempCamera.yRot()`），且不同替换对不得共享端点字符串，否则 Gradle 直接报 `Ambiguous replacement`。
+- **Fabric 节点的 mixin 注解处理器对无法解析的目标只警告不报错**（`Unable to locate` / `Cannot find target`），编译通过不代表 mixin 能在运行时命中；forge（MDG）节点则硬报错。验证旧版本变体时必须审计构建日志中的这两类警告，并优先用 forge 节点当试金石。
+- **非 active 加载器的平台入口类必须以「整块注释」形态存储**（`/*? if loader {*/ /*代码*//*? }*/`）。active 节点直接裸编译共享源码，若非 active 入口按活代码形态存储，active 节点会因缺少对应加载器 API 而编译失败。
+- **intermediary 映射的 fabric 构件无法参与 MDG（forge）编译**（报 `无法访问class_2561` 之类）。forge 节点必须使用 SRG/mojmap 映射的原生 `-forge` 构件（如 YACL 3.6.1+1.20.1-forge 实际存在，旧分支"forge 上依赖 yacl-fabric"的做法不可迁移）。
+- **改过的字符串替换 / 条件注释在验证旧节点前要删 `versions/<node>/build`**，stonecutter 缓存陈旧时 compileJava 会假性 up-to-date。
+- **`versions/*/build` 下的 `stonecutter` 生成源码可直接查看**，折叠旧版本时先用 diff 对比生成物与分支源码，比读共享源码脑补条件展开快得多。
