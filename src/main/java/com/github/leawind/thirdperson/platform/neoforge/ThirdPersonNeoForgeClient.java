@@ -1,7 +1,7 @@
-/*? if neoforge {*/
 package com.github.leawind.thirdperson.platform.neoforge;
 
-import com.github.leawind.thirdperson.ThirdPerson;
+/*? if neoforge {*/
+/*import com.github.leawind.thirdperson.ThirdPerson;
 import com.github.leawind.thirdperson.ThirdPersonConstants;
 import com.github.leawind.thirdperson.ThirdPersonKeys;
 import dev.architectury.event.events.client.ClientLifecycleEvent;
@@ -27,4 +27,4 @@ public final class ThirdPersonNeoForgeClient {
     }
   }
 }
-/*?}*/
+*//*? }*/

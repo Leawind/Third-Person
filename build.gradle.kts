@@ -244,7 +244,6 @@ fun requiredProp(property: String): String =
     findProperty(property)?.toString()?.takeIf { it.isNotBlank() }
         ?: error("Required Gradle property '$property' is missing or blank")
 
-fun <T> optionalProp(property: String, block: (String) -> T?): T? {
-    return findProperty(property)?.toString()?.takeIf { it.isNotBlank() }?.let(block)
-}
+fun optionalProp(property: String): String? =
+    findProperty(property)?.toString()?.takeIf { it.isNotBlank() }
 // endregion
