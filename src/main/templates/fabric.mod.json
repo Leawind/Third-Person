@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "id": "${mod_id}",
+  "version": "${mod_version}",
+  "name": "${mod_name}",
+  "description": "${mod_description}",
+  "authors": ["${mod_author}"],
+  "contact": {
+    "homepage": "${url_home}",
+    "issues": "${url_issue}",
+    "sources": "${url_src}",
+    "email": "leawind@yeah.net"
+  },
+  "license": "${mod_license}",
+  "icon": "${logo_file}",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["com.github.leawind.thirdperson.platform.fabric.ThirdPersonFabric"],
+    "modmenu": ["com.github.leawind.thirdperson.platform.fabric.ModMenuEntry"]
+  },
+  "depends": {
+    "fabric-api": "*",
+    "fabricloader": ">=${fabricLoader}",
+    "minecraft": "${mc}",
+    "architectury": "*"
+  },
+  "recommends": {
+    "cloth-config2": "*",
+    "modmenu": "*",
+    "yet_another_config_lib_v3": "*"
+  },
+  "custom": {
+    "modmenu": {
+      "links": {
+        "Modrinth": "https://modrinth.com/mod/leawind-third-person",
+        "CurseForge": "https://www.curseforge.com/minecraft/mc-mods/leawind-third-person",
+        "BuyMeACoffee": "https://www.buymeacoffee.com/leawind",
+        "Donate": "https://leawind.github.io/Third-Person/en-US/donate?autolang",
+        "MCMOD": "https://www.mcmod.cn/class/12699.html",
+        "Afdian": "https://afdian.com/a/Leawind"
+      }
+    },
+    "modmenu:clientsideOnly": true
+  }
+}

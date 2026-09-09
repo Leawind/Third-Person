@@ -1,0 +1,250 @@
+import org.gradle.jvm.tasks.Jar
+
+plugins {
+    id("dev.kikugie.stonecutter")
+    id("dev.isxander.modstitch.base")
+    id("me.modmuss50.mod-publish-plugin")
+}
+
+// region Versions & Project Info
+val mcVersion: String by project
+val modGroupValue = requiredProp("mod.group")
+val modIdValue = requiredProp("mod.id")
+val modVersionValue = requiredProp("mod.version")
+val modNameValue = requiredProp("mod.name")
+val modDescriptionValue = requiredProp("mod.description")
+val modAuthorValue = requiredProp("mod.author")
+val modLicenseValue = requiredProp("mod.license")
+val modLogoFile = requiredProp("mod.logo_file")
+
+val isFabric = modstitch.isLoom
+val isNeoforge = modstitch.isModDevGradleRegular
+val isForge = modstitch.isModDevGradleLegacy
+val loader = when {
+    isFabric -> "fabric"
+    isNeoforge -> "neoforge"
+    isForge -> "forge"
+    else -> error("Unknown loader")
+}
+
+// Extra version labels are declared by each version variant for publishing platforms.
+val publishedMinecraftVersions = buildList {
+    add(mcVersion)
+    findProperty("publish.additionalMcVersions")
+        ?.toString()
+        ?.split(',')
+        ?.map(String::trim)
+        ?.filter(String::isNotEmpty)
+        ?.forEach(::add)
+}.distinct()
+
+// Version-dependent build constants.
+// Item predicate format changed in 1.20.5 (component-based items).
+val chargedCrossbowItemPredicate = if (stonecutter.current.parsed >= "1.20.5") {
+    "[!charged_projectiles=[]]"
+} else {
+    "{Charged:1b}"
+}
+// pack.mcmeta uses min_format/max_format instead of pack_format since format 64 (MC 26.1).
+val packFormat = requiredProp("resource.packFormat").toInt()
+val packFormatEntries = if (packFormat >= 64) {
+    "\"min_format\": $packFormat,\n        \"max_format\": $packFormat"
+} else {
+    "\"pack_format\": $packFormat"
+}
+// endregion
+
+modstitch {
+    minecraftVersion = mcVersion
+
+    loom {
+        if (isFabric) {
+            fabricLoaderVersion = requiredProp("deps.fabricLoader")
+            configureLoom {
+                runs.named("client") {
+                    runDir = project.relativePath(rootProject.file("run"))
+                }
+            }
+        }
+    }
+
+    if (!isFabric) {
+        runs {
+            register("client") {
+                client()
+                gameDirectory.set(rootProject.layout.projectDirectory.dir("run"))
+            }
+        }
+    }
+
+    moddevgradle {
+        if (isNeoforge) {
+            neoForgeVersion = requiredProp("deps.neoforge")
+        }
+        if (isForge) {
+            forgeVersion = requiredProp("deps.forge")
+        }
+    }
+
+    metadata {
+        modId = modIdValue
+        modName = modNameValue
+        modVersion = "$modVersionValue+$loader-$mcVersion"
+        modGroup = modGroupValue
+        modDescription = modDescriptionValue
+        modLicense = modLicenseValue
+        modAuthor = modAuthorValue
+
+        replacementProperties.put("mc", requiredProp("meta.mcDep"))
+        replacementProperties.put("loaderDep", optionalProp("meta.loaderDep") ?: "*")
+        replacementProperties.put("architecturyDep", optionalProp("meta.architecturyDep") ?: "*")
+        replacementProperties.put("fabricLoader", optionalProp("deps.fabricLoader") ?: "*")
+        replacementProperties.put("logo_file", modLogoFile)
+        replacementProperties.put("url_home", requiredProp("mod.url_home"))
+        replacementProperties.put("url_issue", requiredProp("mod.url_issue"))
+        replacementProperties.put("url_src", requiredProp("mod.url_src"))
+    }
+
+    mixin {
+        addMixinsToModManifest = true
+        configs.register("leawind_third_person")
+    }
+}
+
+stonecutter {
+    constants {
+        put("fabric", isFabric)
+        put("neoforge", isNeoforge)
+        put("forge", isForge)
+    }
+}
+
+// region Dependencies
+// Forge's transitive `net.minecraftforge:unsafe` dependency uses the dynamic version `2.11.+`.
+if (isForge || (isNeoforge && stonecutter.current.parsed < "1.21")) {
+    configurations.configureEach {
+        resolutionStrategy {
+            force("org.apache.logging.log4j:log4j-api:2.24.3")
+            force("org.apache.logging.log4j:log4j-core:2.24.3")
+        }
+    }
+}
+
+dependencies {
+    // Architectury API (required): unifies loader-specific event/registration APIs.
+    modstitchModImplementation("dev.architectury:architectury-$loader:${requiredProp("deps.architectury")}")
+
+    // Fabric API (required on fabric)
+    if (isFabric) {
+        modstitchModImplementation("net.fabricmc.fabric-api:fabric-api:${requiredProp("deps.fabricApi")}")
+    }
+
+    // MixinExtras: fabric/neoforge bundle it at runtime, forge does not.
+    val mixinExtrasVersion = requiredProp("deps.mixinextras")
+    when {
+        isFabric -> {
+            modstitchModImplementation("io.github.llamalad7:mixinextras-fabric:$mixinExtrasVersion")
+            annotationProcessor("io.github.llamalad7:mixinextras-fabric:$mixinExtrasVersion")
+        }
+        isNeoforge -> {
+            implementation("io.github.llamalad7:mixinextras-neoforge:$mixinExtrasVersion")
+            annotationProcessor("io.github.llamalad7:mixinextras-neoforge:$mixinExtrasVersion")
+        }
+        else -> {
+            compileOnly("io.github.llamalad7:mixinextras-common:$mixinExtrasVersion")
+            annotationProcessor("io.github.llamalad7:mixinextras-common:$mixinExtrasVersion")
+        }
+    }
+
+    // Cloth Config API (optional at runtime)
+    val clothConfigDep = "me.shedaniel.cloth:cloth-config-$loader:${requiredProp("deps.clothConfig")}"
+    if (isFabric) {
+        modstitchModImplementation(clothConfigDep) {
+            exclude(group = "net.fabricmc.fabric-api")
+            exclude(module = "modmenu")
+        }
+    } else {
+        modstitchModImplementation(clothConfigDep)
+    }
+
+    // YACL (optional at runtime, present in development for the config screen builder).
+    // On forge the artifact is the cross-loader "-fabric" jar (YACL dropped forge-specific
+    // builds), which cannot be loaded into a forge dev runtime, so compile-only there.
+    if (isForge) {
+        compileOnly("dev.isxander:yet-another-config-lib:${requiredProp("deps.yacl")}")
+    } else {
+        modstitchModImplementation("dev.isxander:yet-another-config-lib:${requiredProp("deps.yacl")}")
+    }
+
+    // ModMenu (optional, fabric only; artifact suffix is part of deps.yacl-style full version)
+    optionalProp("deps.modmenu")?.let {
+        modstitchModImplementation("com.terraformersmc:modmenu:$it")
+    }
+
+    // Test (pure JVM unit tests, no Minecraft involved)
+    val junitVersion = requiredProp("deps.junit")
+    testImplementation("org.junit.jupiter:junit-jupiter-api:$junitVersion")
+    testRuntimeOnly("org.junit.jupiter:junit-jupiter-engine:$junitVersion")
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher:$junitVersion")
+}
+// endregion
+
+// region Tasks
+tasks.withType<JavaCompile>().configureEach {
+    options.encoding = "UTF-8"
+    options.release.set(modstitch.javaVersion)
+    options.compilerArgs.add("-parameters")
+}
+
+tasks.test {
+    useJUnitPlatform()
+}
+
+java {
+    withSourcesJar()
+}
+
+tasks.withType<Jar>().configureEach {
+    duplicatesStrategy = DuplicatesStrategy.INCLUDE
+}
+tasks.withType<ProcessResources>().configureEach {
+    duplicatesStrategy = DuplicatesStrategy.INCLUDE
+    inputs.property("chargedCrossbowItemPredicate", chargedCrossbowItemPredicate)
+    inputs.property("packFormatEntries", packFormatEntries)
+    filesMatching("assets/minecraft/item_patterns/hold_to_aim/vanilla.json") {
+        filter { line: String ->
+            line.replace("@charged_crossbow_item_predicate@", chargedCrossbowItemPredicate)
+        }
+    }
+    filesMatching("pack.mcmeta") {
+        filter { line: String ->
+            line.replace("@mod_name@", modNameValue)
+                .replace("@pack_format_entries@", packFormatEntries)
+        }
+    }
+}
+
+// Forge MDK does not consume the loom-style refmap.
+if (isForge) {
+    tasks.named<ProcessResources>("processResources") {
+        exclude("leawind_third_person.refmap.json")
+    }
+}
+
+val sourcesJar = tasks.named<Jar>("sourcesJar")
+rootProject.tasks.named<Sync>("buildAndCollect") {
+    dependsOn(modstitch.finalJarTask, sourcesJar)
+    from(modstitch.finalJarTask.flatMap { it.archiveFile })
+    from(sourcesJar.flatMap { it.archiveFile })
+}
+// endregion
+
+// region Helpers
+fun requiredProp(property: String): String =
+    findProperty(property)?.toString()?.takeIf { it.isNotBlank() }
+        ?: error("Required Gradle property '$property' is missing or blank")
+
+fun <T> optionalProp(property: String, block: (String) -> T?): T? {
+    return findProperty(property)?.toString()?.takeIf { it.isNotBlank() }?.let(block)
+}
+// endregion

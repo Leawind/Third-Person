@@ -1,0 +1,44 @@
+modLoader = "javafml"
+loaderVersion = "[1,)"
+issueTrackerURL = "${url_issue}"
+license = "${mod_license}"
+
+[[mods]]
+modId = "${mod_id}"
+version = "${mod_version}"
+displayName = "${mod_name}"
+description = "${mod_description}"
+authors = "${mod_author}"
+logoFile = "${logo_file}"
+displayURL = "${url_home}"
+
+[[dependencies.leawind_third_person]]
+modId = "neoforge"
+type = "required"
+versionRange = "${loaderDep}"
+ordering = "NONE"
+side = "CLIENT"
+
+[[dependencies.leawind_third_person]]
+modId = "minecraft"
+type = "required"
+versionRange = "${mc}"
+ordering = "NONE"
+side = "CLIENT"
+referralUrl = "https://www.minecraft.net/"
+
+[[dependencies.leawind_third_person]]
+modId = "architectury"
+type = "required"
+versionRange = "${architecturyDep}"
+ordering = "AFTER"
+side = "CLIENT"
+referralUrl = "https://modrinth.com/mod/architectury-api"
+
+[[dependencies.leawind_third_person]]
+modId = "cloth_config"
+type = "optional"
+versionRange = "*"
+ordering = "NONE"
+side = "CLIENT"
+referralUrl = "https://modrinth.com/mod/cloth-config"
