@@ -117,6 +117,27 @@ stonecutter {
         put("neoforge", isNeoforge)
         put("forge", isForge)
     }
+
+    // The shared source is written in 26.2 terms. Restore pre-26.2 names on older nodes.
+    // Replacements are plain string swaps, so patterns must stay distinctive.
+    replacements.string(current.parsed < "26.2") {
+        // GameRenderer.getMainCamera() became the record-style mainCamera()
+        replace("gameRenderer.mainCamera()", "gameRenderer.getMainCamera()")
+        // Minecraft.screen/setScreen moved under Minecraft.gui in 26.2
+        replace("mc.gui.screen()", "mc.screen")
+        replace("mc.gui.setScreen(", "mc.setScreen(")
+        // Gui was renamed to Hud in 26.2
+        replace("net.minecraft.client.gui.Hud", "net.minecraft.client.gui.Gui")
+        replace("Hud.class", "Gui.class")
+        // LevelRenderer moved to net.minecraft.client.renderer.extract.LevelExtractor,
+        // and Minecraft.levelRenderer became levelExtractor
+        replace(
+            "net.minecraft.client.renderer.extract.LevelExtractor",
+            "net.minecraft.client.renderer.LevelRenderer",
+        )
+        replace("value = LevelExtractor.class", "value = LevelRenderer.class")
+        replace("minecraft.levelExtractor.allChanged()", "minecraft.levelRenderer.allChanged()")
+    }
 }
 
 // region Dependencies
