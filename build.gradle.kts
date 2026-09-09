@@ -199,7 +199,9 @@ stonecutter {
             "net.minecraft.world.item.ItemUseAnimation",
             "net.minecraft.world.item.UseAnim",
         )
-        replace("ItemUseAnimation", "UseAnim")
+        // Dot-suffixed form only: a bare swap would corrupt getUseAnimation()
+        // on non-matching nodes (reverse direction).
+        replace("ItemUseAnimation.", "UseAnim.")
         replace("import net.minecraft.util.ARGB;", "import net.minecraft.util.FastColor;")
         replace("ARGB.alpha(", "FastColor.ARGB32.alpha(")
         replace("ARGB.color(", "FastColor.ARGB32.color(")
