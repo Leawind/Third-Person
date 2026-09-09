@@ -6,21 +6,25 @@ import com.github.leawind.thirdperson.core.EntityAgent;
 import com.github.leawind.thirdperson.util.annotation.VersionSensitive;
 /*? if <26.1 {*/
 /*import java.util.function.Function;
-import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.client.renderer.rendertype.LayeringTransform;
-import net.minecraft.client.renderer.rendertype.RenderSetup;
-import net.minecraft.util.Util;*/
+import net.minecraft.util.Util;
+import org.spongepowered.asm.mixin.Unique;*/
 /*?}*/
 import net.minecraft.client.Minecraft;
+/*? if >=1.21.11 {*/
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
+/*?} else {*/
+/*import net.minecraft.client.renderer.RenderType;*/
+/*?}*/
+/*? if >=1.21.11 && <26.1 {*/
+/*import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.renderer.rendertype.LayeringTransform;
+import net.minecraft.client.renderer.rendertype.RenderSetup;*/
+/*?}*/
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.TimeUtil;
 import org.jetbrains.annotations.NotNull;
 import org.spongepowered.asm.mixin.Mixin;
-/*? if <26.1 {*/
-/*import org.spongepowered.asm.mixin.Unique;*/
-/*?}*/
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
@@ -28,7 +32,11 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @SuppressWarnings("unused")
 @Mixin(value = RenderTypes.class, priority = 2000)
 public class RenderTypesMixin {
-  /*? if <26.1 {*/
+  /*? if <1.21.11 {*/
+  /*@Unique
+  private static final Function<Identifier, RenderType> ARMOR_CUTOUT_NO_CULL_TRANSLUCENT =
+      Util.<Identifier, RenderType>memoize(RenderType::entityTranslucent);*/
+  /*?} else if <26.1 {*/
   /*@Unique
   private static final Function<Identifier, RenderType> ARMOR_CUTOUT_NO_CULL_TRANSLUCENT =
       Util.memoize(

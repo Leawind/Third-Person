@@ -151,6 +151,29 @@ stonecutter {
             "net.minecraft.client.renderer.state.",
         )
     }
+
+    // Pre-1.21.11 naming: ResourceLocation and getter-style camera accessors.
+    // NOTE: stonecutter replacements are BIDIRECTIONAL - on non-matching nodes the `to`
+    // form is rewritten back to the `from` form, so patterns must only ever match the
+    // intended call sites. Camera rotation patterns are receiver-scoped because Entity
+    // keeps getXRot/getYRot in every supported version.
+    replacements.string(current.parsed < "1.21.11") {
+        replace("net.minecraft.resources.Identifier", "net.minecraft.resources.ResourceLocation")
+        replace("Identifier.fromNamespaceAndPath(", "ResourceLocation.tryBuild(")
+        replace("Identifier", "ResourceLocation")
+        // Camera vectors lost their get prefix in 1.21.11
+        replace(".forwardVector()", ".getLookVector()")
+        replace(".leftVector()", ".getLeftVector()")
+        replace(".upVector()", ".getUpVector()")
+        replace("tempCamera.yRot()", "tempCamera.getYRot()")
+        replace("tempCamera.xRot()", "tempCamera.getXRot()")
+        replace("camera.yRot()", "camera.getYRot()")
+        replace("camera.xRot()", "camera.getXRot()")
+        // Util moved from net.minecraft.Util to net.minecraft.util.Util in 1.21.11
+        replace("net.minecraft.util.Util", "net.minecraft.Util")
+        // RenderTypes mixin targets RenderType before 1.21.11
+        replace("@Mixin(value = RenderTypes.class", "@Mixin(value = RenderType.class")
+    }
 }
 
 // region Dependencies

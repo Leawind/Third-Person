@@ -10,6 +10,9 @@ import net.minecraft.client.Camera;
 /*import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;*/
 /*?}*/
+/*? if <1.21.11 {*/
+/*import net.minecraft.world.level.BlockGetter;*/
+/*?}*/
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -46,9 +49,17 @@ public class CameraMixin {
       cancellable = true)
   /*? if >=26.1 {*/
   private void preMoveCamera(float partialTickTime, CallbackInfo ci) {
-  /*?} else {*/
+  /*?} else if >=1.21.11 {*/
   /*private void preMoveCamera(
       Level level,
+      Entity entity,
+      boolean detached,
+      boolean mirror,
+      float partialTickTime,
+      CallbackInfo ci) {*/
+  /*?} else {*/
+  /*private void preMoveCamera(
+      BlockGetter level,
       Entity entity,
       boolean detached,
       boolean mirror,

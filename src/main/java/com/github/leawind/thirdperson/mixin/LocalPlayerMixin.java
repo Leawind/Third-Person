@@ -32,6 +32,7 @@ public class LocalPlayerMixin {
     }
   }
 
+  /*? if >=1.21.11 {*/
   /**
    * 修改探测实体的起点和终点
    *
@@ -78,4 +79,5 @@ public class LocalPlayerMixin {
     }
     return original.call(receiver, pickFrom, pickTo, aabb, predicate, pickRangeSqr);
   }
+  /*?}*/
 }
