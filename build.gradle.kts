@@ -325,6 +325,60 @@ rootProject.tasks.named<Sync>("buildAndCollect") {
 }
 // endregion
 
+// region Publishing
+val changelogFile = rootProject.file(requiredProp("publish.changelog_file"))
+val changelogText = if (changelogFile.exists()) changelogFile.readText() else ""
+
+afterEvaluate {
+    publishMods {
+        dryRun.set(System.getenv("DRY_RUN") != "false")
+        displayName.set("$modVersionValue for $mcVersion $loader")
+        file = modstitch.finalJarTask.flatMap { it.archiveFile }
+        additionalFiles.from(tasks.named("sourcesJar"))
+        changelog.set(changelogText)
+
+        type = if (modVersionValue.contains("beta", true)) {
+            BETA
+        } else if (modVersionValue.contains("alpha", true)) {
+            ALPHA
+        } else {
+            STABLE
+        }
+
+        modLoaders.add(loader)
+        modrinth {
+            accessToken = System.getenv("MODRINTH_TOKEN")
+            projectId = requiredProp("publish.modrinth_id")
+            minecraftVersions.addAll(publishedMinecraftVersions)
+            environment = CLIENT_ONLY
+
+            requires("architectury-api")
+            if (isFabric) {
+                requires("fabric-api")
+                optional { slug.set("modmenu") }
+            }
+            optional { slug.set("cloth-config") }
+            optional { slug.set("yacl") }
+        }
+        curseforge {
+            accessToken = System.getenv("CURSEFORGE_TOKEN")
+            projectId = requiredProp("publish.curseforge_id")
+            minecraftVersions.addAll(publishedMinecraftVersions)
+            client = true
+            server = false
+
+            requires("architectury-api")
+            if (isFabric) {
+                requires("fabric-api")
+                optional { slug.set("modmenu") }
+            }
+            optional { slug.set("cloth-config") }
+            optional { slug.set("yacl") }
+        }
+    }
+}
+// endregion
+
 // region Helpers
 fun requiredProp(property: String): String =
     findProperty(property)?.toString()?.takeIf { it.isNotBlank() }
