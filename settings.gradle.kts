@@ -24,9 +24,9 @@ stonecutter {
         }
 
         mc("1.20.1", "fabric", "forge")
-        // 1.20.4-forge is NOT registered: ModDevGradle legacyforge only supports
-        // LexForge up to 1.20.1 (NeoForge 20.2-20.4 uses the neoform pipeline).
-        mc("1.20.4", "fabric")
+        // 1.20.4 deliberately ships fabric + neoforge only; LexForge 1.20.4 is
+        // unsupported (ModDevGradle legacyforge tops out at LexForge 1.20.1).
+        mc("1.20.4", "fabric", "neoforge")
         mc("1.21", "fabric", "neoforge")
         mc("1.21.4", "fabric", "neoforge")
         mc("1.21.9", "fabric", "neoforge")

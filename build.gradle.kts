@@ -96,6 +96,9 @@ modstitch {
         modAuthor = modAuthorValue
 
         replacementProperties.put("mc", requiredProp("meta.mcDep"))
+        // The pre-1.20.5 mods.toml is shared by forge and neoforge, whose
+        // loader mod ids differ.
+        replacementProperties.put("loaderModId", loader)
         replacementProperties.put("loaderDep", optionalProp("meta.loaderDep") ?: "*")
         replacementProperties.put("architecturyDep", optionalProp("meta.architecturyDep") ?: "*")
         replacementProperties.put("fabricLoader", optionalProp("deps.fabricLoader") ?: "*")

@@ -48,7 +48,7 @@ v3 已经引入 Perspective API 依赖，v2 未曾引入，将来也不该引入
 - 尽量不要重新实现复杂的 Minecraft 原版逻辑；应在原调用路径上进行最小、可组合的注入。
 - 2.x 是 stonecutter + modstitch 单分支多版本项目：共享源码在 `src/main`（以最新 MC 版本形态编写），加载器入口在 `platform/{fabric,forge,neoforge}`，版本节点在 `versions/<mc>-<loader>/gradle.properties`，包根为 `com.github.leawind.thirdperson`。详见 docs/design.md。
 - 2.x 主开发线是 `v2` 分支；新功能与修复落在共享源码，所有版本节点随 `buildAndCollect` 一起构建验证。
-- 1.20.4-forge 节点不存在（ModDevGradle legacyforge 仅支持 LexForge ≤1.20.1），不要尝试注册它。
+- 1.20.4 不支持 LexForge（有意决策，ModDevGradle legacyforge 仅支持 LexForge ≤1.20.1），1.20.4 只有 fabric 和 neoforge 节点；不要尝试注册 `1.20.4-forge`。
 
 ### Mixin 兼容性
 

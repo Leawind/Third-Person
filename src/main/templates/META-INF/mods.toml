@@ -14,7 +14,7 @@ logoFile = "${logo_file}"
 displayURL = "${url_home}"
 
 [[dependencies.leawind_third_person]]
-modId = "forge"
+modId = "${loaderModId}"
 mandatory = true
 versionRange = "${loaderDep}"
 ordering = "NONE"

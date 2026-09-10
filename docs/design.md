@@ -8,13 +8,14 @@
 
 - 所有源码位于根 `src/main`，以最新 Minecraft 版本（26.2）的 API 形态编写。
 - 每个目标在 `versions/<mcver>-<loader>/gradle.properties` 中声明，git 中仅跟踪该文件，其余均为构建生成物。
-- 当前注册的节点（15 个）：
+- 当前注册的节点（16 个）：
 
 | 节点 | mcVersion | 平台 |
 |---|---|---|
 | 1.20.1-fabric | 1.20.1 | fabric-loom-remap |
 | 1.20.1-forge | 1.20.1 | moddevgradle-legacy |
 | 1.20.4-fabric | 1.20.4 | fabric-loom-remap |
+| 1.20.4-neoforge | 1.20.4 | moddevgradle |
 | 1.21-fabric / 1.21-neoforge | 1.21.1 | fabric-loom-remap / moddevgradle |
 | 1.21.4-fabric / 1.21.4-neoforge | 1.21.4 | 同上 |
 | 1.21.9-fabric / 1.21.9-neoforge | 1.21.10 | 同上 |
@@ -22,7 +23,7 @@
 | 26.1-fabric / 26.1-neoforge | 26.1.2 | fabric-loom / moddevgradle |
 | 26.2-fabric / 26.2-neoforge | 26.2 | fabric-loom / moddevgradle |
 
-- 1.20.4-forge 不可注册：ModDevGradle legacyforge 仅支持 LexForge ≤1.20.1。
+- 1.20.4 不支持 LexForge（有意决策）：ModDevGradle legacyforge 仅支持 LexForge ≤1.20.1，1.20.4 的 forge 端由 neoforge（20.4.x）节点补位。
 - 1.18/1.19 分支已冻结，不纳入本体系。
 
 ### 构建脚本
