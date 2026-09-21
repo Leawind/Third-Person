@@ -6,9 +6,9 @@
 
 ### 版本节点
 
-- 所有源码位于根 `src/main`，以最新 Minecraft 版本（26.2）的 API 形态编写。
+- 所有源码位于根 `src/main`，以最新 Minecraft 版本（26.3）的 API 形态编写。
 - 每个目标在 `versions/<mcver>-<loader>/gradle.properties` 中声明，git 中仅跟踪该文件，其余均为构建生成物。
-- 当前注册的节点（16 个）：
+- 当前注册的节点（18 个）：
 
 | 节点 | mcVersion | 平台 |
 |---|---|---|
@@ -22,15 +22,16 @@
 | 1.21.11-fabric / 1.21.11-neoforge | 1.21.11 | 同上 |
 | 26.1-fabric / 26.1-neoforge | 26.1.2 | fabric-loom / moddevgradle |
 | 26.2-fabric / 26.2-neoforge | 26.2 | fabric-loom / moddevgradle |
+| 26.3-fabric / 26.3-neoforge | 26.3 | fabric-loom / moddevgradle |
 
 - 1.20.4 不支持 LexForge（有意决策）：ModDevGradle legacyforge 仅支持 LexForge ≤1.20.1，1.20.4 的 forge 端由 neoforge（20.4.x）节点补位。
 - 1.18/1.19 分支已冻结，不纳入本体系。
 
 ### 构建脚本
 
-- `settings.gradle.kts`：stonecutter 插件与全部节点注册，`vcsVersion = 26.2-fabric`。
-- `stonecutter.gradle.kts`：活动版本 `26.2-fabric`、插件声明、仓库、`buildAndCollect`、`checkChangelog`。
-- `build.gradle.kts`：全部节点共用的中央脚本（`centralScript`），按 `modstitch.platform` 适配底层工具链。
+- `settings.gradle.kts`：stonecutter 插件与全部节点注册，`vcsVersion = 26.3-fabric`。
+- `stonecutter.gradle.kts`：活动版本 `26.3-fabric`、插件声明、仓库、`buildAndCollect`、`checkChangelog`。
+- `build.gradle.kts`：全部节点共用的中央脚本（`centralScript`），按 `modstitch.platform` 适配底层工具链；为 MDG 节点固定 NeoForm Runtime 2.0.31（modstitch 自带的 2.0.18 无法重编译 MC 26.3 源码）。
 - 活动节点直接编译共享源码；非活动节点经 stonecutter 处理后编译 `versions/<node>/build/generated/stonecutter` 下的产物。
 
 ### 版本差异的表达方式
@@ -43,6 +44,7 @@
 
 ### 关键版本边界（共享源码 → 旧版本）
 
+- `<26.3`：armorTranslucent→entityTranslucent（RenderTypes 移除了盔甲半透明便捷方法）、isViewBlocking 增加 AABB 参数、pack_format 出现小数形态（26.3 为 97.1）。
 - `<26.2`：mainCamera()→getMainCamera()、Gui→Hud、LevelExtractor→LevelRenderer、mc.gui→mc.screen。
 - `<26.1`：needsUpdate、renderCrosshair、state.level 包、getFov invoker/modifyFov、submitEntities 透明度批次提交。
 - `<1.21.11`：Identifier→ResourceLocation、相机向量访问器、Camera#setup 签名。

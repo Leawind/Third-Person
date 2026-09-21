@@ -46,11 +46,15 @@ val chargedCrossbowItemPredicate = if (stonecutter.current.parsed >= "1.20.5") {
     "{Charged:1b}"
 }
 // pack.mcmeta uses min_format/max_format instead of pack_format since format 64 (MC 26.1).
-val packFormat = requiredProp("resource.packFormat").toInt()
+// Pack formats gained minor (decimal) versions in 26.3 (e.g. 97.1), so parse as double
+// but keep whole numbers as plain integers (88, not 88.0).
+val packFormat = requiredProp("resource.packFormat").toDouble()
+val packFormatText =
+    if (packFormat % 1.0 == 0.0) packFormat.toInt().toString() else packFormat.toString()
 val packFormatEntries = if (packFormat >= 64) {
-    "\"min_format\": $packFormat,\n        \"max_format\": $packFormat"
+    "\"min_format\": $packFormatText,\n        \"max_format\": $packFormatText"
 } else {
-    "\"pack_format\": $packFormat"
+    "\"pack_format\": $packFormatText"
 }
 // endregion
 
@@ -116,6 +120,16 @@ modstitch {
     // RenderType$CompositeRenderType is package-private on some loaders before 1.21.5.
     if (stonecutter.current.parsed < "1.21.5") {
         classTweaker.set(rootProject.file("accesstransformer-pre1.21.5.cfg"))
+    }
+}
+
+// modstitch's ModDevGradle pins NeoForm Runtime 2.0.18, whose decompiler cannot
+// recompile MC 26.3 sources (HolderSet anonymous-class visibility error in the
+// recompile step). NFRT 2.0.31 handles it. Configured by name because the
+// extension only exists on MDG-backed (non-fabric) nodes.
+if (!isFabric) {
+    extensions.configure<Any>("neoFormRuntime") {
+        withGroovyBuilder { setProperty("version", "2.0.31") }
     }
 }
 
