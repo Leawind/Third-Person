@@ -129,8 +129,11 @@ public class RenderTypesMixin /*? if <1.21.5 {*/
     if (ThirdPerson.isAvailable()
         && ThirdPersonStatus.isRenderingInThirdPerson()
         && ThirdPersonStatus.useCameraEntityOpacity(partialTick)) {
-      /*? if >=26.1 {*/
-      ci.setReturnValue(RenderTypes.armorTranslucent(resourceLocation));
+      /*? if >=26.3 {*/
+      // 26.3 移除了 RenderTypes.armorTranslucent，改用最接近的等价物
+      ci.setReturnValue(RenderTypes.entityTranslucent(resourceLocation));
+      /*?} else if >=26.1 {*/
+      /*ci.setReturnValue(RenderTypes.armorTranslucent(resourceLocation));*/
       /*?} else {*/
       /*ci.setReturnValue(ARMOR_CUTOUT_NO_CULL_TRANSLUCENT.apply(resourceLocation));*/
       /*?}*/

@@ -6,6 +6,9 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
+/*? if >=26.3 {*/
+import net.minecraft.world.phys.AABB;
+/*?}*/
 import org.jetbrains.annotations.NotNull;
 import org.joml.Vector2d;
 import org.joml.Vector3d;
@@ -143,8 +146,16 @@ public final class ThirdPersonStatus {
   public static boolean calcIsInNarrowSpace(Entity entity) {
     boolean isInNarrowSpace = true;
     var center = BlockPos.containing(entity.getEyePosition(1));
+    /*? if >=26.3 {*/
+    // isViewBlocking 新增 AABB 参数：与方块碰撞形状求交的判定盒。
+    // 覆盖整个 3x3x3 扫描区域，保持旧版"按方块类型判定"的语义。
+    var scanBox = AABB.ofSize(entity.getEyePosition(1), 3.0, 3.0, 3.0);
     ThirdPersonConstants.SURROUNDINGS_MATCHING.rematch(
-        center, entity.level(), s -> s.isViewBlocking(entity.level(), center));
+        center, entity.level(), s -> s.isViewBlocking(entity.level(), center, scanBox));
+    /*?} else {*/
+    /*ThirdPersonConstants.SURROUNDINGS_MATCHING.rematch(*/
+    /*    center, entity.level(), s -> s.isViewBlocking(entity.level(), center));*/
+    /*?}*/
 
     int countT = ThirdPersonConstants.SURROUNDINGS_MATCHING.getMatches("T").count();
     int countM = ThirdPersonConstants.SURROUNDINGS_MATCHING.getMatches("M").count();
