@@ -204,6 +204,7 @@ stonecutter {
         replace("camera.position()", "camera.getPosition()")
         replace("tempCamera.position()", "tempCamera.getPosition()")
         replace("getRawCamera().position()", "getRawCamera().getPosition()")
+        replace("mainCamera.position()", "mainCamera.getPosition()")
         // Keys use full import statements: two pairs may not share an endpoint
         // (stonecutter merges replacements as bidirectional equivalences).
         replace("import net.minecraft.util.TimeUtil;", "import net.minecraft.Util;")
