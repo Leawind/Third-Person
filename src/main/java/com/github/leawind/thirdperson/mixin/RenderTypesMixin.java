@@ -118,6 +118,11 @@ public class RenderTypesMixin /*? if <1.21.5 {*/
       cancellable = true)
   private static void setTransparencyState(
       Identifier resourceLocation, @NotNull CallbackInfoReturnable<RenderType> ci) {
+    // 靴子阶段 Sheets.<clinit> 会调用 armorCutoutNoCull，此时 Minecraft 实例还不存在，
+    // 必须先判断模组可用性，再读取实例上的 partialTick
+    if (!ThirdPerson.isAvailable() || !ThirdPersonStatus.isRenderingInThirdPerson()) {
+      return;
+    }
     /*? if >=1.20.2 {*/
     var partialTick =
         (float)
@@ -126,9 +131,7 @@ public class RenderTypesMixin /*? if <1.21.5 {*/
     /*?} else {*/
     /*var partialTick = Minecraft.getInstance().getFrameTime();*/
     /*?}*/
-    if (ThirdPerson.isAvailable()
-        && ThirdPersonStatus.isRenderingInThirdPerson()
-        && ThirdPersonStatus.useCameraEntityOpacity(partialTick)) {
+    if (ThirdPersonStatus.useCameraEntityOpacity(partialTick)) {
       /*? if >=26.3 {*/
       // 26.3 移除了 RenderTypes.armorTranslucent，改用最接近的等价物
       ci.setReturnValue(RenderTypes.entityTranslucent(resourceLocation));
