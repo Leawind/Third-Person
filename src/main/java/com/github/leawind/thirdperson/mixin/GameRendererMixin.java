@@ -126,13 +126,21 @@ public abstract class GameRendererMixin {
 
   /** 渲染tick前 */
   @Inject(method = "render", at = @At("HEAD"))
-  /*? if >=1.20.5 {*/
-  private void preRender(DeltaTracker deltaTracker, boolean doRenderLevel, CallbackInfo ci) {
+  /*? if >=26.3 {*/
+  private void preRender(CallbackInfo ci) {
+    if (GameEvents.renderTickStart != null) {
+      GameEvents.renderTickStart.accept(
+          new RenderTickStartEvent(
+              Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaTicks()));
+    }
+  }
+  /*?} else if >=1.20.5 {*/
+  /*private void preRender(DeltaTracker deltaTracker, boolean doRenderLevel, CallbackInfo ci) {
     if (GameEvents.renderTickStart != null) {
       GameEvents.renderTickStart.accept(
           new RenderTickStartEvent(deltaTracker.getGameTimeDeltaTicks()));
     }
-  }
+  }*/
   /*?} else {*/
   /*private void preRender(
       float partialTick, long finishNanoTime, boolean renderLevel, CallbackInfo ci) {
