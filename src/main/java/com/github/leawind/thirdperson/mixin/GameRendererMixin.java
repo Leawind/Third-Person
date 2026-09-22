@@ -60,7 +60,11 @@ public abstract class GameRendererMixin {
 
   @WrapOperation(
       // Bare name: GameRenderer#pick parameter lists differ between 1.20.1 and 1.21.4
-      method = "pick",
+      //? if >=1.21 {
+      /^method = "pick(Lnet/minecraft/world/entity/Entity;DDF)Lnet/minecraft/world/phys/HitResult;",^/
+      //?} else {
+      /^method = "pick",^/
+      //?}
       at =
           @At(
               value = "INVOKE",
