@@ -5,7 +5,7 @@ import com.github.leawind.thirdperson.ThirdPersonStatus;
 import com.github.leawind.thirdperson.api.base.GameEvents;
 import com.github.leawind.thirdperson.api.client.event.RenderTickStartEvent;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
-/*? if <1.21.5 {*/
+/*? if <26.1 {*/
 /*import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import java.util.function.Predicate;
@@ -54,7 +54,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(value = GameRenderer.class, priority = 2000)
 public abstract class GameRendererMixin {
 
-  /*? if <1.21.5 {*/
+  /*? if <26.1 {*/
   /*@Shadow @Final Minecraft minecraft;
   @Shadow @Final private Camera mainCamera;
 
@@ -80,7 +80,7 @@ public abstract class GameRendererMixin {
       double pickRangeSqr,
       Operation<EntityHitResult> original) {
     if (ThirdPerson.isAvailable() && ThirdPersonStatus.isRenderingInThirdPerson()) {
-      if (receiver == minecraft.cameraEntity) {
+      if (receiver == minecraft.getCameraEntity()) {
         pickTo = ThirdPerson.CAMERA_AGENT.getHitResult().getLocation();
         if (ThirdPersonStatus.shouldPickFromCamera()) {
           // 从相机到准星处
