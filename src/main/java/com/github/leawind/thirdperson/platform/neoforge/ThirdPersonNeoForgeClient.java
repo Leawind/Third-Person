@@ -6,8 +6,6 @@ import com.github.leawind.thirdperson.ThirdPersonConstants;
 import com.github.leawind.thirdperson.ThirdPersonKeys;
 import dev.architectury.event.events.client.ClientLifecycleEvent;
 import net.neoforged.bus.api.IEventBus;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 
@@ -16,15 +14,13 @@ import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 public final class ThirdPersonNeoForgeClient {
   public ThirdPersonNeoForgeClient(IEventBus modBus) {
     ClientLifecycleEvent.CLIENT_STARTED.register(ThirdPerson::init);
+    // RegisterKeyMappingsEvent is a mod-bus event; registering it on the game bus
+    // (e.g. through @EventBusSubscriber) is rejected by NeoForge.
+    modBus.addListener(ThirdPersonNeoForgeClient::onRegisterKeyMappings);
   }
 
-  @EventBusSubscriber(modid = ThirdPersonConstants.MOD_ID)
-  public static class EventHandler {
-
-    @SubscribeEvent
-    public static void onRegisterKeyMappings(RegisterKeyMappingsEvent event) {
-      ThirdPersonKeys.register(event::register);
-    }
+  private static void onRegisterKeyMappings(RegisterKeyMappingsEvent event) {
+    ThirdPersonKeys.register(event::register);
   }
 }*/
 /*?}*/

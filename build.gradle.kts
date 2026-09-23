@@ -290,7 +290,12 @@ dependencies {
     // YACL (optional at runtime, present in development for the config screen builder).
     // Node properties pin a loader-appropriate artifact; forge 1.20.1 uses the real
     // -forge jar since intermediary-mapped -fabric jars cannot link against MDG mojmap.
-    modstitchModImplementation("dev.isxander:yet-another-config-lib:${requiredProp("deps.yacl")}")
+    // KFF is excluded: YACL is a plain javafml mod with a bundled stdlib, and the
+    // KotlinForForge version YACL pins declares the LANGPROVIDER mod type that
+    // NeoForge 21+ no longer accepts.
+    modstitchModImplementation("dev.isxander:yet-another-config-lib:${requiredProp("deps.yacl")}") {
+        exclude(group = "thedarkcolour")
+    }
 
     // ModMenu (optional, fabric only; artifact suffix is part of deps.yacl-style full version)
     optionalProp("deps.modmenu")?.let {
