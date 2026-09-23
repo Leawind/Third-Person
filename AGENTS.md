@@ -68,3 +68,9 @@ v3 已经引入 Perspective API 依赖，v2 未曾引入，将来也不该引入
 - **intermediary 映射的 fabric 构件无法参与 MDG（forge）编译**（报 `无法访问class_2561` 之类）。forge 节点必须使用 SRG/mojmap 映射的原生 `-forge` 构件（如 YACL 3.6.1+1.20.1-forge 实际存在，旧分支"forge 上依赖 yacl-fabric"的做法不可迁移）。
 - **改过的字符串替换 / 条件注释在验证旧节点前要删 `versions/<node>/build`**，stonecutter 缓存陈旧时 compileJava 会假性 up-to-date。
 - **`versions/*/build` 下的 `stonecutter` 生成源码可直接查看**，折叠旧版本时先用 diff 对比生成物与分支源码，比读共享源码脑补条件展开快得多。
+- **modstitch 的 classTweaker 在 loom 平台会以 fabric.mod.json 的 `accessWidener` 键指向 `classTweaker v1` 文件**，而 fabric-loader 自 0.18.0 才解析该格式（旧版报 `Invalid access widener file header`）。所有启用 classTweaker（当前为 <1.21.5）的 fabric 节点必须钉 `deps.fabricLoader >= 0.18.0`，且这同时抬高了发布产物的 loader 门槛，属有意为之。
+- **stonecutter 嵌套条件必须用行形式条件 + 升级版注释包装**：外层「整块注释」区域内的内层条件写 `//? if … {` 行形式，其内容包装用 `/^ ^/`（`/*?` 块形式嵌在注释块内会报 `Unmatched scope closer`）。激活分支的 `/^` 会被剥壳，未激活分支在低层级时降级为 `/*`。
+- **stonecutter replacements 只改写活跃代码**，条件注释块中的文字保持原样；因此新写共享代码时应统一使用最新版本的 API 形态，靠双向 replacements 在旧节点上自动回退，而不是在非活跃块里手动维护旧形态。
+- **MDG（neoforge）节点按 NeoForge 版本选择清单文件**：`<20.5` 用 `META-INF/mods.toml`（与 forge 1.20.1 共用同一模板），`>=20.5` 用 `META-INF/neoforge.mods.toml`。NeoForge 20.4 起硬拒旧 `mandatory` 依赖字段而 Forge 1.20.1 不认识新 `type` 字段，共用模板须经 modstitch 替换属性按加载器展开（见 `dep_required`/`dep_optional`）。
+- **NeoForge 21+ 的两条运行期硬约束**：mod 总线事件（如 `RegisterKeyMappingsEvent`）经 `@EventBusSubscriber`（默认 game 总线）注册会直接抛 `IModBusEvent events are not allowed on the common NeoForge bus`，须用注入的 `IEventBus#addListener`；`LANGPROVIDER` mod-type 被移除，YACL neoforge 传递依赖的旧版 KotlinForForge 会让发现阶段崩溃，须 `exclude(group = "thedarkcolour")`。
+- **runClient 残留的游戏 JVM 会锁死节点 build 目录和日志文件**（NeoForge dev 启动的进程命令行不含 `KnotClient`/`devlaunch` 关键字，仅按关键字查杀会漏）。重跑前确认没有存活的游戏进程，且上一个任务的日志句柄已释放，否则新日志重定向会静默失败。
