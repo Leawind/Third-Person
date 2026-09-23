@@ -103,6 +103,16 @@ modstitch {
         // The pre-1.20.5 mods.toml is shared by forge and neoforge, whose
         // loader mod ids differ.
         replacementProperties.put("loaderModId", loader)
+        // NeoForge rejects the legacy `mandatory` dependency field, while
+        // Forge 1.20.1 does not know the `type` field.
+        replacementProperties.put(
+            "dep_required",
+            if (isForge) "mandatory = true" else "type = \"required\"",
+        )
+        replacementProperties.put(
+            "dep_optional",
+            if (isForge) "mandatory = false" else "type = \"optional\"",
+        )
         replacementProperties.put("loaderDep", optionalProp("meta.loaderDep") ?: "*")
         replacementProperties.put("architecturyDep", optionalProp("meta.architecturyDep") ?: "*")
         replacementProperties.put("fabricLoader", optionalProp("deps.fabricLoader") ?: "*")
