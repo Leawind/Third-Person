@@ -46,15 +46,17 @@ val chargedCrossbowItemPredicate = if (stonecutter.current.parsed >= "1.20.5") {
     "{Charged:1b}"
 }
 // pack.mcmeta uses min_format/max_format instead of pack_format since format 64 (MC 26.1).
-// Pack formats gained minor (decimal) versions in 26.3 (e.g. 97.1), so parse as double
-// but keep whole numbers as plain integers (88, not 88.0).
-val packFormat = requiredProp("resource.packFormat").toDouble()
-val packFormatText =
-    if (packFormat % 1.0 == 0.0) packFormat.toInt().toString() else packFormat.toString()
-val packFormatEntries = if (packFormat >= 64) {
-    "\"min_format\": $packFormatText,\n        \"max_format\": $packFormatText"
+// Minor pack formats (introduced in 26.3, e.g. 97.1) are encoded as [major, minor] integer
+// arrays per Minecraft's PackFormat.fullCodec; whole formats (e.g. 88, 104) stay plain integers.
+val packFormatParts = requiredProp("resource.packFormat").split('.').map(String::toInt)
+val packFormatMajor = packFormatParts[0]
+val packFormatMinor = packFormatParts.getOrElse(1) { 0 }
+val packFormatJsonValue =
+    if (packFormatMinor != 0) "[$packFormatMajor, $packFormatMinor]" else "$packFormatMajor"
+val packFormatEntries = if (packFormatMajor >= 64) {
+    "\"min_format\": $packFormatJsonValue,\n        \"max_format\": $packFormatJsonValue"
 } else {
-    "\"pack_format\": $packFormatText"
+    "\"pack_format\": $packFormatMajor"
 }
 // endregion
 
