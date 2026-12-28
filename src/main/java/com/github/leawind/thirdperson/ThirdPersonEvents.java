@@ -113,6 +113,9 @@ public final class ThirdPersonEvents {
       resetPlayer();
       ThirdPerson.LOGGER.info("on Client player join");
     }
+    /*? if >=26.4 {*/
+    ItemPredicateUtil.init(player.level().registryAccess(), player.level().enabledFeatures());
+    /*?}*/
     config.reparseItemPredicates();
     ThirdPersonResources.itemPredicateManager.reparse();
   }

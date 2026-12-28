@@ -486,7 +486,7 @@ public class CameraAgent {
           continue;
         }
 
-        if (!target.is(playerEntity)) {
+        if (target != playerEntity) {
           var targetPos = target.getPosition(partialTick);
           var bottomY =
               LMath.toVector3d(targetPos.with(Direction.Axis.Y, target.getBoundingBox().minY));

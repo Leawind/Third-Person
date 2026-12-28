@@ -8,8 +8,16 @@ import java.util.Collection;
 import java.util.HashSet;
 import java.util.Optional;
 import java.util.function.Predicate;
-import net.minecraft.commands.CommandBuildContext;
-import net.minecraft.commands.Commands;
+/*? if >=26.4 {*/
+import net.minecraft.commands.ParseContext;
+import net.minecraft.commands.arguments.ValidationWrapper;
+import net.minecraft.core.RegistryAccess;
+import net.minecraft.server.permissions.PermissionSet;
+import net.minecraft.world.flag.FeatureFlagSet;
+/*?} else {*/
+/*import net.minecraft.commands.CommandBuildContext;
+import net.minecraft.commands.Commands;*/
+/*?}*/
 import net.minecraft.commands.arguments.item.ItemPredicateArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
@@ -19,22 +27,38 @@ import org.jetbrains.annotations.Nullable;
 public final class ItemPredicateUtil {
 
   /** 用来解析物品谓词，语法和命令中的物品谓词参数相同（例如 {@code /clear } 命令） */
-  private static @Nullable ItemPredicateArgument ITEM_PREDICATE_ARGUMENT = null;
+  /*? if >=26.4 {*/
+  private static @Nullable ParseContext PARSE_CONTEXT = null;
+  /*?} else {*/
+  /*private static @Nullable ItemPredicateArgument ITEM_PREDICATE_ARGUMENT = null;*/
+  /*?}*/
 
   public static final EventEmitter<Void> ON_INITIALIZED = new EventEmitter<>();
 
-  /**
-   * 在 Commands 构造函数中Mixin，取得context，并调用此方法，得到 ItemPredicateArgument，可以用它来解析物品谓词。
-   *
-   * @param context {@link Commands} 构造函数中的 context 对象
-   */
-  public static void init(CommandBuildContext context) {
-    ITEM_PREDICATE_ARGUMENT = ItemPredicateArgument.itemPredicate(context);
+  /*? if >=26.4 {*/
+  /** 使用客户端世界的注册表与特性集初始化物品谓词解析上下文。 */
+  public static void init(RegistryAccess registryAccess, FeatureFlagSet enabledFeatures) {
+    PARSE_CONTEXT =
+        new ParseContext.Simple(
+            PermissionSet.NO_PERMISSIONS,
+            registryAccess.filterFeatures(enabledFeatures),
+            enabledFeatures,
+            ValidationWrapper.Provider.IMMEDIATE);
     ON_INITIALIZED.emit();
   }
+  /*?} else {*/
+  /*public static void init(CommandBuildContext context) {
+    ITEM_PREDICATE_ARGUMENT = ItemPredicateArgument.itemPredicate(context);
+    ON_INITIALIZED.emit();
+  }*/
+  /*?}*/
 
   public static boolean isInitialized() {
-    return ITEM_PREDICATE_ARGUMENT != null;
+    /*? if >=26.4 {*/
+    return PARSE_CONTEXT != null;
+    /*?} else {*/
+    /*return ITEM_PREDICATE_ARGUMENT != null;*/
+    /*?}*/
   }
 
   /**
@@ -42,15 +66,23 @@ public final class ItemPredicateUtil {
    *
    * @param pattern 物品谓词表达式，语法和命令中的物品谓词参数相同（例如 {@code /clear } 命令）
    * @return 物品谓词
-   * @throws IllegalStateException {@link #ITEM_PREDICATE_ARGUMENT} 还未初始化
+   * @throws IllegalStateException 还未初始化
    * @throws CommandSyntaxException 语法错误
    */
   public static Predicate<ItemStack> parse(String pattern)
       throws IllegalStateException, CommandSyntaxException {
-    if (ITEM_PREDICATE_ARGUMENT == null) {
+    /*? if >=26.4 {*/
+    if (PARSE_CONTEXT == null) {
+      throw new IllegalStateException(
+          "ItemPredicateArgument parse context has not been initialized yet.");
+    }
+    return ItemPredicateArgument.INSTANCE.parse(new StringReader(pattern), PARSE_CONTEXT);
+    /*?} else {*/
+    /*if (ITEM_PREDICATE_ARGUMENT == null) {
       throw new IllegalStateException("ItemPredicateArgument has not been initialized yet.");
     }
-    return ITEM_PREDICATE_ARGUMENT.parse(new StringReader(pattern));
+    return ITEM_PREDICATE_ARGUMENT.parse(new StringReader(pattern));*/
+    /*?}*/
   }
 
   /**
