@@ -34,8 +34,6 @@ public final class ThirdPerson {
 
     CONFIG_MANAGER.tryLoad();
 
-    ThirdPersonResources.register();
-    ThirdPersonKeys.register();
     ThirdPersonEvents.register();
 
     /*? if >=1.21.5 {*/
