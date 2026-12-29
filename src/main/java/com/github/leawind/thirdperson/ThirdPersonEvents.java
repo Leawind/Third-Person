@@ -168,7 +168,9 @@ public final class ThirdPersonEvents {
       }
       var minecraft = Minecraft.getInstance();
       minecraft.gameRenderer.checkEntityPostEffect(minecraft.getCameraEntity());
-      minecraft.levelExtractor.allChanged();
+      /*? if <26.2 {*/
+      /*minecraft.levelRenderer.needsUpdate();*/
+      /*?}*/
 
       ThirdPersonStatus.wasRenderInThirdPersonLastRenderTick = isRenderingInThirdPerson;
     }

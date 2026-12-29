@@ -170,13 +170,10 @@ stonecutter {
             "net.minecraft.client.renderer.LevelRenderer",
         )
         replace("value = LevelExtractor.class", "value = LevelRenderer.class")
-        replace("minecraft.levelExtractor.allChanged()", "minecraft.levelRenderer.allChanged()")
     }
 
     // Pre-26.1 render pipeline differences.
     replacements.string(current.parsed < "26.1") {
-        // LevelRenderer#allChanged was needsUpdate before 26.1
-        replace("minecraft.levelRenderer.allChanged()", "minecraft.levelRenderer.needsUpdate()")
         // Gui#extractCrosshair was renderCrosshair before 26.1
         replace("extractCrosshair", "renderCrosshair")
         // LevelRenderState and CameraRenderState moved into the state.level package in 26.1

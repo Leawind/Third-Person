@@ -47,8 +47,8 @@
 
 - `<26.4`：`Commands` 旧构造器存在并通过 `CommandsMixin` 初始化 `ItemPredicateArgument.itemPredicate(context)`（26.4+ 移除该构造器，`ItemPredicateArgument` 改为单例 `INSTANCE.parse(reader, ParseContext)`，在客户端进世界时基于 `RegistryAccess` 与 `enabledFeatures` 初始化）；26.4 起 `Entity#is(Entity)` 移除，共享代码改用 `!=`。
 - `<26.3`：armorTranslucent→entityTranslucent（RenderTypes 移除了盔甲半透明便捷方法）、isViewBlocking 增加 AABB 参数、pack_format 出现次版本号并以 `[major, minor]` 整型数组编码（26.3 为 `[97, 1]`）。
-- `<26.2`：mainCamera()→getMainCamera()、Gui→Hud、LevelExtractor→LevelRenderer、mc.gui→mc.screen。
-- `<26.1`：needsUpdate、renderCrosshair、state.level 包、getFov invoker/modifyFov、submitEntities 透明度批次提交。
+- `<26.2`：mainCamera()→getMainCamera()、Gui→Hud、LevelExtractor→LevelRenderer、mc.gui→mc.screen、视角切换调用 `levelRenderer.needsUpdate()`（26.2+ 移除 `needsUpdate()` 且原版不再手动触发）。
+- `<26.1`：renderCrosshair、state.level 包、getFov invoker/modifyFov、submitEntities 透明度批次提交。
 - `<1.21.11`：Identifier→ResourceLocation、相机向量访问器、Camera#setup 签名。
 - `<1.21.5`：renderEntity 注入、@Inject TAIL 形态的 KeyboardInputMixin（forge 兼容，避免 @ModifyArgs）、cameraEntity 字段、TimeUtil→Util。
 - `<1.21.2`：getFov 返回 double、UseAnim、FastColor、KeyboardInput#tick 参数。
