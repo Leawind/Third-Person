@@ -57,6 +57,16 @@ allprojects {
         maven("https://maven.isxander.dev/releases") {
             content { includeGroupByRegex("dev\\.isxander(\\..*)?") }
         }
+        // Quilt parsers (YACL transitive)
+        exclusiveContent {
+            forRepository { maven("https://maven.quiltmc.org/repository/release") }
+            filter { includeGroup("org.quiltmc.parsers") }
+        }
+        // Nucleoid (Mod Menu transitive)
+        exclusiveContent {
+            forRepository { maven("https://maven.nucleoid.xyz") }
+            filter { includeGroupByRegex("eu\\.pb4(\\..*)?") }
+        }
         // Mod Menu
         exclusiveContent {
             forRepository {
