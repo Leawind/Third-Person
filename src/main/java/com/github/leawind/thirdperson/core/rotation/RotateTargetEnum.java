@@ -86,7 +86,8 @@ public enum RotateTargetEnum {
         var rotation = CAMERA_HIT_RESULT.getRotation(partialTick);
 
         if (!ThirdPerson.getConfig().enable_target_entity_predict
-            || !ThirdPerson.ENTITY_AGENT.isControlled()) {
+            || !ThirdPerson.ENTITY_AGENT.isControlled()
+            || ThirdPerson.CAMERA_AGENT.getHitResult().getType() == Type.ENTITY) {
           return rotation;
         }
 

@@ -125,24 +125,25 @@ public abstract class GameRendererMixin {
   /*?}*/
 
   /** 渲染tick前 */
-  @Inject(method = "render", at = @At("HEAD"))
-  /*? if >=26.3 {*/
-  private void preRender(CallbackInfo ci) {
+  /*? if >=26.2 {*/
+  @Inject(method = "update", at = @At("HEAD"))
+  private void preRender(DeltaTracker deltaTracker, CallbackInfo ci) {
     if (GameEvents.renderTickStart != null) {
       GameEvents.renderTickStart.accept(
-          new RenderTickStartEvent(
-              Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaTicks()));
+          new RenderTickStartEvent(deltaTracker.getGameTimeDeltaPartialTick(false)));
     }
   }
   /*?} else if >=1.20.5 {*/
-  /*private void preRender(DeltaTracker deltaTracker, boolean doRenderLevel, CallbackInfo ci) {
+  /*@Inject(method = "render", at = @At("HEAD"))
+  private void preRender(DeltaTracker deltaTracker, boolean doRenderLevel, CallbackInfo ci) {
     if (GameEvents.renderTickStart != null) {
       GameEvents.renderTickStart.accept(
-          new RenderTickStartEvent(deltaTracker.getGameTimeDeltaTicks()));
+          new RenderTickStartEvent(deltaTracker.getGameTimeDeltaPartialTick(false)));
     }
   }*/
   /*?} else {*/
-  /*private void preRender(
+  /*@Inject(method = "render", at = @At("HEAD"))
+  private void preRender(
       float partialTick, long finishNanoTime, boolean renderLevel, CallbackInfo ci) {
     if (GameEvents.renderTickStart != null) {
       GameEvents.renderTickStart.accept(new RenderTickStartEvent(partialTick));

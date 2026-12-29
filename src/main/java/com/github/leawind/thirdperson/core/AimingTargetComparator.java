@@ -27,7 +27,7 @@ public record AimingTargetComparator(Vec3 pos, Vector3d viewVector) implements C
     }
     vectorToTarget.normalize();
     double dist = pos.distanceTo(entityPos);
-    double angrad = Math.acos(viewVector.dot(vectorToTarget));
+    double angrad = Math.acos(LMath.clamp(viewVector.dot(vectorToTarget), -1.0, 1.0));
     double angdeg = Math.toDegrees(angrad);
     return Math.pow(dist, 2) * Math.pow(angdeg, 2.5);
     //		return dist * 2 + angdeg * 5;

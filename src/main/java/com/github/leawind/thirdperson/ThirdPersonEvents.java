@@ -187,8 +187,8 @@ public final class ThirdPersonEvents {
     }
 
     if (ThirdPerson.isAvailable() && ThirdPerson.ENTITY_AGENT.isCameraEntityExist()) {
-      ThirdPerson.ENTITY_AGENT.onRenderTickStart(now, period, event.partialTick);
       ThirdPerson.CAMERA_AGENT.onRenderTickStart(now, period, event.partialTick);
+      ThirdPerson.ENTITY_AGENT.onRenderTickStart(now, period, event.partialTick);
     }
   }
 

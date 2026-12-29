@@ -389,7 +389,7 @@ public class CameraAgent {
     var viewVector = new Vec3(camera.forwardVector());
     var pickFrom = camera.position();
     var pickTo = viewVector.scale(pickRange).add(pickFrom);
-    var aabb = new AABB(pickFrom, pickTo);
+    var aabb = new AABB(pickFrom, pickTo).inflate(1.0);
 
     return ProjectileUtil.getEntityHitResult(
         cameraEntity,
@@ -397,7 +397,7 @@ public class CameraAgent {
         pickTo,
         aabb,
         target -> !target.isSpectator() && target.isPickable(),
-        pickRange);
+        pickRange * pickRange);
   }
 
   /**
@@ -457,16 +457,16 @@ public class CameraAgent {
    * @return 玩家当前想要使用弓箭射击的实体是哪个
    */
   public @Nullable Entity predictTargetEntity(float partialTick) {
-    if (hitResult.getType() == HitResult.Type.BLOCK) {
-      return null;
-    }
+    boolean isBlocked = hitResult.getType() == HitResult.Type.BLOCK;
+    var cameraPos = getRawCamera().position();
+    double blockDistance =
+        isBlocked ? cameraPos.distanceTo(hitResult.getLocation()) : Double.POSITIVE_INFINITY;
 
     var config = ThirdPerson.getConfig();
 
     // 候选目标实体
     List<Entity> candidateTargets = Lists.newArrayList();
 
-    var cameraPos = getRawCamera().position();
     var cameraRot = getRotation();
     var cameraViewVector = LMath.directionFromRotationDegree(cameraRot).normalize();
 
@@ -488,6 +488,9 @@ public class CameraAgent {
 
         if (target != playerEntity) {
           var targetPos = target.getPosition(partialTick);
+          if (isBlocked && cameraPos.distanceTo(targetPos) >= blockDistance) {
+            continue;
+          }
           var bottomY =
               LMath.toVector3d(targetPos.with(Direction.Axis.Y, target.getBoundingBox().minY));
           var vectorToBottom =
@@ -495,9 +498,18 @@ public class CameraAgent {
           if (LMath.rotationDegreeFromDirection(vectorToBottom).x < cameraRot.x) {
             continue;
           }
+          if (targetPos.distanceToSqr(cameraPos) < 1e-10) {
+            continue;
+          }
           var vectorToTarget = LMath.toVector3d(targetPos.subtract(cameraPos)).normalize();
           FiniteChecker.assertFinite(vectorToTarget.x, vectorToTarget.y, vectorToTarget.z);
-          double angrad = Math.acos(cameraViewVector.dot(vectorToTarget));
+          if (isBlocked
+              && LMath.subtractDegrees(
+                      LMath.rotationDegreeFromDirection(vectorToTarget).y, cameraRot.y)
+                  >= 5.0) {
+            continue;
+          }
+          double angrad = Math.acos(LMath.clamp(cameraViewVector.dot(vectorToTarget), -1.0, 1.0));
           if (Math.toDegrees(angrad) < ThirdPersonConstants.TARGET_PREDICTION_DEGREES_LIMIT) {
             candidateTargets.add(target);
           }
