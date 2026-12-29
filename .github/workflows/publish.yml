@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     tags:
-      - 'v2-*'
+      - 'v2.*'
 
 permissions:
   contents: write
@@ -14,19 +14,21 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Setup JDK 25
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v6
         with:
           java-version: '25'
           distribution: 'temurin'
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v5
+        with:
+          validate-wrappers: true
 
-      - name: Check changelog
-        run: ./gradlew checkChangelog
+      - name: Verify changelog & tests
+        run: ./gradlew checkChangelog :26.4-fabric:test --stacktrace
 
       - name: Build & Publish
         run: ./gradlew buildAndCollect publishMods --stacktrace

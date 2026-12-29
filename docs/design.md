@@ -68,7 +68,7 @@
 - `publishMods` 按节点发布至 Modrinth/CurseForge，项目 ID 在根 `gradle.properties`，令牌走环境变量，`DRY_RUN=false` 时才真正发布。
 - 产物命名 `leawind_third_person-<version>+<loader>-<mcver>.jar`；sources jar 一并发布。
 - `checkChangelog` 校验 changelog.md 格式，publish 工作流在发布前运行。
-- CI：`build.yml`（push v2 / 手动）全节点构建；`publish.yml`（`v2-*` 标签 / 手动）构建并发布。
+- CI：`build.yml`（手动触发）全节点构建并运行单测；`publish.yml`（`v2.*` 标签 / 手动触发）校验更新日志与单测后全节点构建并发布。
 
 ### Mixin 兼容性约束（继承）
 
